@@ -16,10 +16,11 @@ from functions.nonce import verify_nonce_signature, generate_nonce
 load_dotenv()
 #Flask app initialization
 app = Flask(__name__)
-app.config["MYSQL_HOST"] = os.getenv("MYSQL_HOST")
-app.config["MYSQL_USER"] = os.getenv("MYSQL_USER")
-app.config["MYSQL_PASSWORD"] = os.getenv("MYSQL_PASSWORD")
-app.config["MYSQL_DB"] = os.getenv("MYSQL_DB")
+app.config["MYSQL_HOST"] = os.getenv("MYSQL_HOST", "localhost")
+app.config["MYSQL_PORT"] = int(os.getenv("MYSQL_PORT", 3306))
+app.config["MYSQL_USER"] = os.getenv("MYSQL_USER", "root")
+app.config["MYSQL_PASSWORD"] = os.getenv("MYSQL_PASSWORD", "")
+app.config["MYSQL_DB"] = os.getenv("MYSQL_DB", "volchat")
 app.config['SECRET_KEY'] = os.getenv("SECRET_KEY")
 app.secret_key = os.getenv("SECRET_KEY")
 ACCESS_SECRET = os.getenv("ACCESS_SECRET")
@@ -29,11 +30,16 @@ app.config['SESSION_TYPE'] = 'filesystem'
 app.config['SESSION_COOKIE_SECURE'] = is_production  # False при локальной разработке[cite: 1][cite: 1, 2]
 app.config['SESSION_COOKIE_HTTPONLY'] = True         # Всегда True для защиты токенов[cite: 1]
 app.config['SESSION_COOKIE_SAMESITE'] = 'Strict' if is_production else 'Lax' # Lax для локалки[cite: 1]
-
+ENABLE_AVATARS = os.getenv("ENABLE_AVATARS", "true").lower() == "true"
 #libraries initialization
 mysql = MySQL(app)
 socketio = SocketIO(app, cors_allowed_origins="*", manage_session=False)
-r = redis.Redis(host='localhost', port=6379, db=0, decode_responses=True)
+r = redis.Redis(
+    host=os.getenv("REDIS_HOST", "localhost"),
+    port=int(os.getenv("REDIS_PORT", 6379)),
+    db=int(os.getenv("REDIS_DB", 0)),
+    decode_responses=True
+)
 
 #main page rander
 @app.route('/')

@@ -37,13 +37,17 @@ class DataBaseLoader:
             return False
 
     def select_user_id_where_login(self, id) -> str:
-        with self.mysql.connection.cursor() as cur:
-            cur.execute(f'''SELECT `Login` FROM `users` WHERE `id`=%s; ''', (id,))
-            db_data = cur.fetchone()
-            if db_data is None:
-                return ''
-
-            return db_data[0]
+        try:
+            with self.mysql.connection.cursor() as cur:
+                cur.execute(f'''SELECT `Login` FROM `users` WHERE `id`=%s; ''', (id,))
+                print(id)
+                db_data = cur.fetchone()
+                if db_data is None:
+                    return ''
+                return db_data[0]
+        except Exception as e:
+            print('select_user_id_where_login', e)
+            return ''
 
 
     def fast_registration(self, login) -> int | None:#выделяем место под пользователя
@@ -196,7 +200,7 @@ class DataBaseLoader:
                     counter += 1
                     final_name = f"{name}_{counter}"
                 query = "INSERT INTO `chats` (`name`, `type`, `description`) VALUES (%s, %s, %s)"
-                cur.execute(query, (final_name, chat_type, description))
+                cur.execute(query, (final_name, chat_type, 'description'))
                 chat_id = cur.lastrowid
                 if not self.generate_chat_members(chat_id, members):
                     self.mysql.connection.rollback()
