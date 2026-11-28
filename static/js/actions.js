@@ -81,12 +81,22 @@ export function closeNewChat() {
 }
 
 export function makeNewChat() {
-    socket.emit('make_new_chat', {
-        users: appState.users_selected,
-        user_id: Number(appState.user_id),
-        name: ui.send_message.value,
-        token: appState.jwt_token
-    });
+    if (appState.users_selected.length === 1) {
+        socket.emit('make_new_chat', {
+            users: appState.users_selected,
+            user_id: Number(appState.user_id),
+            name: ui.send_message.value,
+            token: appState.jwt_token
+        });
+    }else {
+        /*Генрация ключей пользователей */
+        socket.emit('make_new_chat', {
+            users: appState.users_selected,
+            user_id: Number(appState.user_id),
+            name: ui.send_message.value,
+            token: appState.jwt_token
+        });
+    }
 }
 
 export function newChat() {
@@ -128,6 +138,6 @@ export function updateNewChatContacts(data) {
 }
 
 export function new_chat_button_active(user_id) {
-    appState.users_selected = [user_id];
+    appState.users_selected.push(user_id);
     updateNewChatContacts(appState.famous_users);
 }

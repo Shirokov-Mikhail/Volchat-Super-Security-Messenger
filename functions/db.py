@@ -126,36 +126,66 @@ class DataBaseLoader:
             print('load-messages', e)
             return [], [], []
 
-    #Только когда в чате 2 человек
-    def search_user_info(self, user_id, chat_id) -> tuple[bool, list]:
+    def search_user_info(self, user_id, chat_id) -> tuple[bool, list, list, list, list]:
         try:
 
             with self.mysql.connection.cursor() as cur:
-                cur.execute(f'''SELECT `user_id` FROM `chat_members` WHERE `user_id` <> %s AND `chat_id`=%s;''', (user_id, chat_id))
+                cur.execute(f'''SELECT `user_id`, `sender_key`, `iv`, `role` FROM `chat_members` WHERE `user_id` <> %s AND `chat_id`=%s;''', (user_id, chat_id))
                 result = cur.fetchall()
                 if not result:
                     raise ValueError("No other members found in the chat.")
-                friends_id = list(filter(lambda x: x != 0, [i[0] for i in result]))[0]
+                friends_id = list(filter(lambda x: x != 0, [i[0] for i in result]))
+                friends_sender_key = list(filter(lambda x: x != 0, [i[1] for i in result]))
+                friends_iv = list(filter(lambda x: x != 0, [i[2] for i in result]))
+                friends_role = list(filter(lambda x: x != 0, [i[3] for i in result]))
+                print(friends_id)
 
-            return True, friends_id
+            return True, friends_id, friends_iv, friends_role, friends_sender_key
         except Exception as e:
             print('serch-user-info', e)
-            return False, []
+            return False, [], [], [], []
 
-    def load_friends_info(self, user_id, chat_id) -> tuple[str, str, int] | tuple[None, None, None]:
+    def search_my_info(self, user_id, chat_id) -> tuple[str, str, str, str, str]:
         try:
-            is_found, friend_id = self.search_user_info(user_id, chat_id)
+            with self.mysql.connection.cursor() as cur:
+                cur.execute(f'''SELECT `sender_key`, `iv`, `role` FROM `chat_members` WHERE `user_id` = %s AND `chat_id`=%s;''', (user_id, chat_id))
+                result = cur.fetchone()
+                cur.execute(f''' SELECT `Login`, `public_key` FROM `users` WHERE `id`=%s;''', (user_id,))
+                users_result = cur.fetchone()
+                return result[0], result[1], result[2], users_result[0], users_result[1]
+        except Exception as e:
+            print('search-my-info', e)
+            return '', '', '', '', ''
+
+    def load_friends_info(self, user_id, chat_id) -> tuple[list, int]:
+        try:
+            is_found, friends_id, friends_iv, friends_role, friends_sender_key = self.search_user_info(user_id, chat_id)
             if is_found:
+                all_my_friends_data = []
+                host_id = -1
                 with self.mysql.connection.cursor() as cur:
-                    cur.execute(f''' SELECT `Login`, `public_key` FROM `users` WHERE `id`=%s;''', (friend_id,))
-                    friend_login, public_key = cur.fetchone()
-                return friend_login, public_key, friend_id
+                    for friend_id, iv, role, sender_key in zip(friends_id, friends_iv, friends_role, friends_sender_key):
+                        cur.execute(f''' SELECT `Login`, `public_key` FROM `users` WHERE `id`=%s;''', (friend_id,))
+                        friend_login, public_key = cur.fetchone()
+                        if role == 'host' or role == 'local':
+                            host_id = friends_id.index(friend_id)
+                        all_my_friends_data.append([friend_id, friend_login, public_key, iv, role, sender_key])
+
+                if host_id != -1:
+                    return all_my_friends_data, host_id
+                my_info = self.search_my_info(user_id, chat_id)
+                return all_my_friends_data + [user_id, my_info[-2], my_info[-1], my_info[1], my_info[2], my_info[0]], host_id
             else:
                 raise ValueError('User not found')
         except Exception as e:
             print('load Friends info', e)
-            return None, None, None
-
+            return [], -1
+    #
+    # def load_friends_info(self, my_id:int, friends_id: list, chat_id:int) -> tuple[bool, list]:
+    #     chat_members_data = []
+    #     for friend_id in friends_id:
+    #         chat_members_data.append(self.load_friend_info(friend_id, chat_id))
+    #
     def send_messages(self, message, user_id, chat_id, iv, type_message='text') -> bool:
         try:
             with self.mysql.connection.cursor() as cur:
@@ -170,13 +200,18 @@ class DataBaseLoader:
             return False
 
 
-    def generate_chat_members(self, chat_id, members:list) -> bool:
+    def generate_chat_members(self, chat_id, members:list, sender_keys = {}) -> bool:
         try:
-
-            for member in members:
-                with self.mysql.connection.cursor() as cur:
-                    cur.execute(f'''INSERT INTO `chat_members`(`chat_id`, `user_id`) VALUES (%s,%s)''', (chat_id, member))
-                    self.mysql.connection.commit()
+            if 'user_id' not in sender_keys:
+                for member in members:
+                    with self.mysql.connection.cursor() as cur:
+                        cur.execute(f'''INSERT INTO `chat_members`(`chat_id`, `user_id`, `sender_key`) VALUES (%s,%s,%s)''', (chat_id, member, sender_keys[chat_id]))
+                self.mysql.connection.commit()
+            else:
+                for member in members:
+                    with self.mysql.connection.cursor() as cur:
+                        cur.execute(f'''INSERT INTO `chat_members`(`chat_id`, `user_id`) VALUES (%s,%s)''', (chat_id, member))
+                self.mysql.connection.commit()
             return True
         except Exception as e:
             print('generate', e)
@@ -184,7 +219,7 @@ class DataBaseLoader:
 
 
 
-    def new_chat(self, name: str, members: list, description: str = None, chat_type: str = 'local') -> tuple[int, str]:
+    def new_chat(self, name: str, members: list, description: str = None, chat_type: str = 'local', sender_key = {'user_id': 'key'}) -> tuple[int, str]:
         try:
             final_name = name
             counter = 0

@@ -12,7 +12,7 @@ import {
     decryptPrivateKey,
     deriveSharedAESKey,
     importFriendPublicKey,
-    decryptChatMessage,
+    decryptChatMessage, wrapSenderKey, unwrapSenderKey
 } from './crypto.js';
 import { convertKeyForSigning, generateSignature } from './ECDSA.js';
 
@@ -120,11 +120,21 @@ export async function handleLoadChat(data) {
     ui.username.textContent = data['friend_login'];
 
     const all_messages = data['all'] || [];
-
-    appState.companion_key = await importFriendPublicKey(JSON.parse(data['friend_public']));
-    await saveDecryptedKeyToLocal(appState.privatekey);
-    appState.helman_key = await deriveSharedAESKey(appState.privatekey, appState.companion_key);
-
+    const chat_members_count = data['count'] || 0;
+    if (data['count'] > 1) {
+        // НОВАЯ СХЕМА (мультичат, 3+ участников)
+        appState.helman_key = await unwrapSenderKey(
+            data['sender_key'],
+            data['iv'],
+            appState.privatekey,
+            data['friend_public'] // публичный ключ создателя чата
+        );
+    } else {
+        // СТАРАЯ СХЕМА (личный чат 1-на-1)
+        appState.companion_key = await importFriendPublicKey(JSON.parse(data['friend_public']));
+        await saveDecryptedKeyToLocal(appState.privatekey);
+        appState.helman_key = await deriveSharedAESKey(appState.privatekey, appState.companion_key);
+    }
     ui.send_message.value = '';
 
     let htmlContent = '';
