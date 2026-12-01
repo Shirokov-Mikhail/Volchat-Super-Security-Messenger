@@ -12,11 +12,11 @@ import {
 } from './actions.js';
 
 // x-bnt and form in start page
-ui.send_button.addEventListener('click', (event) => {
+ui.send_button.addEventListener('click', async (event) => {
     if (!appState.new_chat_activity) {
         send_messages()
     } else {
-        makeNewChat()
+        await makeNewChat()
         closeNewChat()
     }
 })

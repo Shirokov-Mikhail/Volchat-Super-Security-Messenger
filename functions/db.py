@@ -119,7 +119,7 @@ class DataBaseLoader:
                 into = [i[0] for i in cur.fetchall()]
                 cur.execute(f'''SELECT `content`, `author_id`, `iv` FROM `messages` WHERE `chat_id`=%s;''', (chat_id,))
 
-                all = [(i[0], True if int(i[1]) == user_id else False, i[2]) for i in cur.fetchall()]
+                all = [(i[0], True if int(i[1]) == int(user_id) else False, i[2]) for i in cur.fetchall()]
 
                 return out, into, all
         except Exception as e:
@@ -171,10 +171,8 @@ class DataBaseLoader:
                             host_id = friends_id.index(friend_id)
                         all_my_friends_data.append([friend_id, friend_login, public_key, iv, role, sender_key])
 
-                if host_id != -1:
-                    return all_my_friends_data, host_id
                 my_info = self.search_my_info(user_id, chat_id)
-                return all_my_friends_data + [user_id, my_info[-2], my_info[-1], my_info[1], my_info[2], my_info[0]], host_id
+                return all_my_friends_data + [[user_id, my_info[-2], my_info[-1], my_info[1], my_info[2], my_info[0]]], host_id
             else:
                 raise ValueError('User not found')
         except Exception as e:
@@ -200,26 +198,34 @@ class DataBaseLoader:
             return False
 
 
-    def generate_chat_members(self, chat_id, members:list, sender_keys = {}) -> bool:
+    def generate_chat_members(self, chat_id, members:list, sender_keys:list) -> bool:
         try:
-            if 'user_id' not in sender_keys:
-                for member in members:
-                    with self.mysql.connection.cursor() as cur:
-                        cur.execute(f'''INSERT INTO `chat_members`(`chat_id`, `user_id`, `sender_key`) VALUES (%s,%s,%s)''', (chat_id, member, sender_keys[chat_id]))
-                self.mysql.connection.commit()
-            else:
+            if len(sender_keys) == 0:
                 for member in members:
                     with self.mysql.connection.cursor() as cur:
                         cur.execute(f'''INSERT INTO `chat_members`(`chat_id`, `user_id`) VALUES (%s,%s)''', (chat_id, member))
+
                 self.mysql.connection.commit()
+            else:
+                for member_info in sender_keys:
+                    role = member_info.get('role', 'member')
+                    with self.mysql.connection.cursor() as cur:
+                        cur.execute(
+            '''INSERT INTO `chat_members`(`chat_id`, `user_id`, `sender_key`, `iv`, `role`)
+               VALUES (%s, %s, %s, %s, %s)''',
+            (chat_id, member_info['user_id'], member_info['sender_key'], member_info['iv'], role)
+        )
+                    self.mysql.connection.commit()
             return True
         except Exception as e:
+            self.mysql.connection.rollback()
             print('generate', e)
             return False
 
 
 
-    def new_chat(self, name: str, members: list, description: str = None, chat_type: str = 'local', sender_key = {'user_id': 'key'}) -> tuple[int, str]:
+
+    def new_chat(self, name: str, members: list, description: str = 'None', chat_type: str = 'local', sender_key:list = []) -> tuple[int, str]:
         try:
             final_name = name
             counter = 0
@@ -233,7 +239,7 @@ class DataBaseLoader:
                 query = "INSERT INTO `chats` (`name`, `type`, `description`) VALUES (%s, %s, %s)"
                 cur.execute(query, (final_name, chat_type, description))
                 chat_id = cur.lastrowid
-                if not self.generate_chat_members(chat_id, members):
+                if not self.generate_chat_members(chat_id, members, sender_key):
                     self.mysql.connection.rollback()
                     return -1, ''
                 self.mysql.connection.commit()
@@ -247,8 +253,8 @@ class DataBaseLoader:
     def open_all_members_names(self) -> list:
         try:
             with self.mysql.connection.cursor() as cur:
-                cur.execute(f'''SELECT `id`, `Login` FROM `users`''')
-                all_users = [(i[0], i[1]) for i in cur.fetchall()]
+                cur.execute(f'''SELECT `id`, `Login`, `public_key` FROM `users`''')
+                all_users = [(i[0], i[1], i[2]) for i in cur.fetchall()]
                 return all_users
         except Exception as e:
             print('open all members names', e)

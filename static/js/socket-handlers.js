@@ -51,7 +51,7 @@ export async function handleAuth(data) {
     appState.publickey = data['public'];
     appState.user_id = data['id'];
 
-    if (appState.privatekey === undefined) {
+    if (!appState.privatekey && Number(localStorage.getItem('user_id')) === Number(data['id'])) {
         appState.privatekey = await loadDecryptedKeyFromLocal();
     }
     appState.iv = data['iv'];
@@ -59,7 +59,7 @@ export async function handleAuth(data) {
     localStorage.setItem('user_key', appState.publickey);
     localStorage.setItem('user_id', appState.user_id);
 
-    if (ui.email_auth.value !== '' && appState.username_local !== undefined) {
+    if (ui.email_auth.value !== '') {
         appState.username_local = ui.email_auth.value;
         localStorage.setItem('username', appState.username_local);
     }
@@ -85,7 +85,7 @@ export async function handleRegistrationCheck(data) {
     const keyPair = await generateKeyPair();
     const keys = await extractKeys(keyPair);
 
-    appState.publickey = keys.originalPublicKey;
+    appState.publickey = keys.publicKeyJWK;
     appState.privatekey = keys.originalPrivateKey;
     await saveDecryptedKeyToLocal(appState.privatekey);
 
@@ -96,7 +96,7 @@ export async function handleRegistrationCheck(data) {
 
     localStorage.setItem('username', appState.username_local);
     localStorage.setItem('user_id', appState.user_id);
-    localStorage.setItem('user_key', appState.publickey);
+    localStorage.setItem('user_key', keys.publicKeyJWK);
 
     socket.emit('registration', {
         status: 'success',
@@ -121,8 +121,12 @@ export async function handleLoadChat(data) {
 
     const all_messages = data['all'] || [];
     const chat_members_count = data['count'] || 0;
+    if (!appState.privatekey) {
+        appState.privatekey = await loadDecryptedKeyFromLocal();
+    }
     if (data['count'] > 1) {
         // НОВАЯ СХЕМА (мультичат, 3+ участников)
+        console.log(data);
         appState.helman_key = await unwrapSenderKey(
             data['sender_key'],
             data['iv'],
@@ -220,8 +224,9 @@ export async function handleNeedAccessToken(data) {
     const nonce = data['nonce'];
     const keyIv = data['iv']; // локальное имя нарочно — иначе затирает appState.iv
     const login = data['login'];
-
-    if (appState.privatekey !== undefined && appState.user_id !== undefined && appState.user_id === user_local_id) {
+    appState.publickey = data['public-key'];
+    localStorage.setItem('user_key', data['public-key']);
+    if (appState.privatekey && appState.user_id !== undefined && Number(appState.user_id) === Number(user_local_id)) {
         console.log("Используем ключ из памяти");
     } else {
         try {

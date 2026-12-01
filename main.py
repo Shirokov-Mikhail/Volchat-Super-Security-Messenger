@@ -139,21 +139,30 @@ def load_chat(data):
     db = None
     try:
         db = TokenManager(mysql)
+        print(data)
         if db.check_token(data['token'], 'access')[0]:
+
             out, into, all = db.load_messages(data['user_id'], data['chat_id'])
             leave_room(f'chat_{data['old_chat_id']}')
 
             all_my_friends_data, host_id = db.load_friends_info(data['user_id'], data['chat_id'])
+
             len_my_friends_data = len(all_my_friends_data)
             if host_id == -1:
-                len_my_friends_data -= 1
-                friend_id, friend_login, friend_public, iv, role, sender_key = all_my_friends_data[-1]
+                if len_my_friends_data > 2:
+                    len_my_friends_data -= 1
+                    friend_id, friend_login, friend_public, iv, role, sender_key = all_my_friends_data[-1]
+                else:
+                    len_my_friends_data -= 1
+                    friend_id, friend_login, friend_public, iv, role, sender_key = all_my_friends_data[0]
             else:
-                friend_id, friend_login, friend_public, iv, role, sender_key = all_my_friends_data[host_id]
+                friend_id, friend_login, friend_public, _, _, _ = all_my_friends_data[host_id]
+
+                _, _, _, iv, role, sender_key = all_my_friends_data[-1]
+                len_my_friends_data -= 1
 
             room_name = f"chat_{data['chat_id']}"
             join_room(room_name)
-            #В случае если несколько человек то записывается в friend_login, friend_id, friend_public ключи актора канала или любого его члена(если получает автор)
             emit('load-chat', {'status': 'success',
                                'out': list(out),
                                'into': list(into),
@@ -280,22 +289,19 @@ def make_new_chat(data):
         if db.check_token(data['token'], 'access')[0]:
             users_id = data['users']
             owner_id = [data['user_id']]
-            sender_key = data['sender_key']
-            print(sender_key)
+            members_keys = data['members_keys']
             chat_type = 'local'
             if len(data['users']) > 1:
                 chat_type = 'multi'
                 users_id = owner_id + users_id
-                chat_id, chat_name = db.new_chat(str(data['name']), users_id, chat_type=chat_type, sender_key=sender_key)
+                print(users_id, members_keys)
+                chat_id, chat_name = db.new_chat(str(data['name']), users_id, chat_type=chat_type, sender_key=members_keys)
             else:
                 users_id = owner_id + users_id
                 chat_id, chat_name = db.new_chat(str(data['name']), users_id, chat_type=chat_type)
             if chat_name:
                 emit('make_new_chat', {'status': 'success', 'chat_id': chat_id,
                                        'chat_name': chat_name})
-                load_chat({
-                    'chat_id': chat_id,
-                    'user_id': owner_id})
                 return
             emit('make_new_chat', {'status': 'unsuccess'})
         else:
