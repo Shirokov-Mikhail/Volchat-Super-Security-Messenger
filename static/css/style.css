@@ -1,49 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@500;600;700&display=swap');
 
 /* ==========================================================================
-   VOLCHAT — MONOCHROME SYSTEM (UNSLOP)
-   Pure B&W / Neutral Graphite Ramp · Standard Assets · 4px Grid
+   VOLCHAT — PURE BLACK MONOCHROME · JETBRAINS AIR ARCHITECTURE
+   Strict Black & White Ramp (#000000 → #222222 · #FFFFFF) · Standard Assets
    ========================================================================== */
 
 :root {
     /* 1. Typography */
-    --title-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --text-font: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --display-font: 'Tektur', 'IBM Plex Sans', sans-serif;
+    --title-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --text-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* 2. Monochrome Surface Ramp */
-    --bg-void: #0A0A0A;
-    --bg-canvas: #111111;
-    --bg-panel: #161616;
-    --bg-elevated: #1E1E1E;
-    --bg-active: #242424;
-    --bg-hover: #2A2A2A;
+    /* 2. Pure Black & Charcoal Ramp (Zero Hue Saturation) */
+    --bg-void: #000000;
+    --bg-deep: #050505;
+    --bg-canvas: #0A0A0A;
+    --bg-panel: #101010;
+    --bg-elevated: #171717;
+    --bg-active: #202020;
+    --bg-hover: #262626;
 
-    /* 3. Text Roles (Three Roles Only) */
+    /* 3. Three Monochrome Text Roles (>= 4.5:1 Contrast) */
     --text-primary: #F5F5F5;
-    --text-secondary: #A3A3A3;
+    --text-secondary: #A8A8A8;
     --text-muted: #858585;
 
-    /* 4. Pure B&W Accent */
-    --accent-solid: #F5F5F5;
+    /* 4. Pure White Action Accent */
+    --accent-solid: #F2F2F2;
     --accent-hover: #FFFFFF;
-    --accent-ink: #0A0A0A;
+    --accent-ink: #000000;
 
-    /* 5. Borders & Hairlines */
-    --border-hairline: 1px solid rgba(255, 255, 255, 0.09);
+    /* 5. Architectural Hairlines */
+    --border-hairline: 1px solid rgba(255, 255, 255, 0.1);
     --border-subtle: 1px solid rgba(255, 255, 255, 0.06);
-    --border-crisp: 1px solid rgba(255, 255, 255, 0.18);
-    --border-strong: 1px solid rgba(255, 255, 255, 0.42);
+    --border-crisp: 1px solid rgba(255, 255, 255, 0.2);
+    --border-strong: 1px solid rgba(255, 255, 255, 0.48);
 
     /* 6. Nested Radii (4px grid) */
+    --radius-xs: 4px;
     --radius-sm: 6px;
     --radius-md: 8px;
     --radius-lg: 12px;
-    --radius-xl: 16px;
 
     /* 7. Neutral Depth */
-    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.72);
-    --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.88);
+    --shadow-shard: 0 18px 48px rgba(0, 0, 0, 0.78);
+    --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
     /* 8. Motion */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -52,7 +55,7 @@
 }
 
 /* ==========================================================================
-   BASE CANVAS
+   BASE CANVAS & BROWSER SURFACES
    ========================================================================== */
 *, *::before, *::after {
     box-sizing: border-box;
@@ -72,7 +75,13 @@ html, body {
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--accent-hover);
     position: relative;
+}
+
+::selection {
+    background-color: var(--accent-hover);
+    color: var(--accent-ink);
 }
 
 main {
@@ -112,17 +121,17 @@ main > * {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.16);
     border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.34);
 }
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 /* ==========================================================================
@@ -139,12 +148,12 @@ main > * {
 }
 
 .super-title {
-    font-family: var(--title-font);
-    font-size: clamp(32px, 3.6vw, 44px);
-    font-weight: 500;
-    line-height: 1.08;
+    font-family: var(--display-font);
+    font-size: clamp(32px, 3.8vw, 48px);
+    font-weight: 600;
+    line-height: 1.06;
     letter-spacing: -0.025em;
-    color: var(--text-primary);
+    color: var(--accent-hover);
     margin: 0 0 20px 0;
 }
 
@@ -164,7 +173,7 @@ main > * {
 }
 
 .white {
-    color: var(--text-primary);
+    color: var(--accent-hover);
 }
 
 .smaller-text {
@@ -181,13 +190,13 @@ main > * {
 }
 
 .smaller-text:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
     text-decoration: underline;
     text-underline-offset: 4px;
 }
 
 /* ==========================================================================
-   CONTROLS: BUTTONS & INPUTS
+   CONTROLS: BUTTONS & INPUTS (CHAMFERED JETBRAINS GEOMETRY)
    ========================================================================== */
 .button {
     display: inline-flex;
@@ -203,7 +212,7 @@ main > * {
     font-weight: 500;
     letter-spacing: 0;
     text-decoration: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     border: 1px solid transparent;
     cursor: pointer;
     outline: none;
@@ -225,12 +234,13 @@ main > * {
     transform: scale(0.98);
 }
 
-/* Primary CTA */
+/* Primary CTA — Pure White Chamfered Shard */
 #auth-btn {
     background-color: var(--accent-solid);
     color: var(--accent-ink);
-    border-color: var(--accent-solid);
+    border: none;
     font-weight: 600;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 
 #auth-btn[style*="block"] {
@@ -239,19 +249,19 @@ main > * {
 
 #auth-btn:hover {
     background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
 }
 
-/* Secondary CTA */
+/* Secondary CTA — Matte Black Architectural Outline */
 #register-btn {
-    background-color: var(--bg-elevated);
+    background-color: var(--bg-panel);
     color: var(--text-primary);
     border: var(--border-crisp);
     box-shadow: var(--highlight-top);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
 
 #register-btn:hover {
-    background-color: var(--bg-hover);
+    background-color: var(--bg-elevated);
     border-color: var(--border-strong);
 }
 
@@ -263,13 +273,13 @@ main > * {
     margin-top: 24px;
     background-color: var(--accent-solid);
     color: var(--accent-ink);
-    border-color: var(--accent-solid);
+    border: none;
     font-weight: 600;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 
 .button-form:hover {
     background-color: var(--accent-hover);
-    border-color: var(--accent-hover);
 }
 
 /* Back / Close Button */
@@ -282,7 +292,7 @@ main > * {
     min-width: 32px;
     min-height: 32px;
     padding: 0 !important;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     background-color: var(--bg-elevated) !important;
     color: var(--text-secondary);
     border: var(--border-hairline) !important;
@@ -300,7 +310,7 @@ main > * {
 
 .close:hover {
     background-color: var(--bg-hover) !important;
-    color: var(--text-primary);
+    color: var(--accent-hover);
     border-color: var(--border-crisp) !important;
 }
 
@@ -339,7 +349,7 @@ input {
     font-size: 14px;
     font-weight: 400;
     border: var(--border-crisp);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     outline: none;
     transition:
         background-color var(--dur-fast) var(--ease),
@@ -347,17 +357,18 @@ input {
 }
 
 input:hover {
-    background-color: var(--bg-canvas);
-    border-color: rgba(255, 255, 255, 0.28);
+    background-color: var(--bg-deep);
+    border-color: rgba(255, 255, 255, 0.32);
 }
 
 input[style*="black"] {
-    border-color: rgba(255, 255, 255, 0.18) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
 }
 
 input[style*="red"] {
     border-color: var(--accent-hover) !important;
-    box-shadow: inset 3px 0 0 var(--accent-hover);
+    background-color: var(--bg-elevated);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
 input:focus {
@@ -373,11 +384,10 @@ input::placeholder {
 }
 
 .error {
-    color: var(--text-primary);
+    color: var(--accent-hover);
     background-color: var(--bg-elevated);
-    border: var(--border-crisp);
-    border-left: 3px solid var(--accent-hover);
-    border-radius: var(--radius-sm);
+    border: var(--border-strong);
+    border-radius: var(--radius-xs);
     padding: 8px 12px;
     font-family: var(--text-font);
     font-size: 12px;
@@ -387,7 +397,7 @@ input::placeholder {
 }
 
 /* ==========================================================================
-   START PAGE (.start-page) — MONOCHROME SPLIT & STANDARD MARK
+   START PAGE (.start-page) — PURE BLACK JETBRAINS AIR ARCHITECTURE + DOG MARK
    ========================================================================== */
 .start-page {
     position: relative;
@@ -400,6 +410,47 @@ input::placeholder {
     overflow: hidden;
 }
 
+/* Левый матовый чёрный архитектурный слой с диагонально-ступенчатым срезом */
+.start-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(155deg, #101010 0%, #080808 58%, #000000 100%);
+    clip-path: polygon(
+        0 0,
+        55% 0,
+        49% 32%,
+        51% 46%,
+        42% 100%,
+        0 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Тонкая белая архитектурная линия стыка граней JetBrains Air */
+.start-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.12) 48%,
+        rgba(255, 255, 255, 0.04) 100%);
+    clip-path: polygon(
+        54.9% 0,
+        55.05% 0,
+        49.05% 32%,
+        51.05% 46%,
+        42.05% 100%,
+        41.9% 100%,
+        50.9% 46%,
+        48.9% 32%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
 .slider.container {
     position: relative;
     z-index: 1;
@@ -408,50 +459,134 @@ input::placeholder {
     align-items: center;
     justify-content: space-between;
     width: 90%;
-    max-width: 1080px;
-    gap: 64px;
+    max-width: 1120px;
+    gap: 72px;
     margin: auto;
     animation: fadeReveal var(--dur-enter) var(--ease) forwards;
 }
 
-/* Standard visual container */
+/* Вторичные чёрные геометрические слои (осколки) за подиумом собаки */
+.start-page > .slider.container:not(.absolut)::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(46%, 476px);
+    height: 492px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(16, 16, 16, 0.55);
+    clip-path: polygon(
+        0 38px,
+        38px 0,
+        100% 0,
+        100% calc(100% - 42px),
+        calc(100% - 42px) 100%,
+        0 100%
+    );
+    box-shadow: var(--shadow-shard);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.start-page > .slider.container:not(.absolut)::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: calc(50% + 14px);
+    transform: translateY(-50%);
+    width: min(46%, 466px);
+    height: 468px;
+    border-right: 1px solid rgba(255, 255, 255, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Подиум (.gradient-image) — скошенная чёрная архитектурная пластина */
 .gradient-image {
     width: 46%;
-    max-width: 460px;
-    height: 460px;
+    max-width: 470px;
+    height: 470px;
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 4px;
-    background-color: var(--bg-panel);
-    border: var(--border-hairline);
-    border-radius: var(--radius-xl);
+    padding: 2px;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.1) 44%,
+        rgba(255, 255, 255, 0.28) 100%);
+    clip-path: polygon(
+        0 28px,
+        28px 0,
+        calc(100% - 56px) 0,
+        100% 56px,
+        100% calc(100% - 28px),
+        calc(100% - 28px) 100%,
+        44px 100%,
+        0 calc(100% - 44px)
+    );
     overflow: hidden;
+    transition: transform 220ms var(--ease);
 }
 
+.gradient-image:hover {
+    transform: translateY(-2px);
+}
+
+/* Чёткий белый маркер-риска в верхнем срезе пластины */
+.gradient-image::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 36px;
+    width: 44px;
+    height: 2px;
+    background-color: var(--accent-hover);
+    opacity: 0.78;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* Стандартная белая собака (super_logo.png) на глубоком чёрном матовом поле */
 .slider-image {
     width: 100%;
     height: 100%;
-    background-color: var(--bg-canvas);
+    background-color: #070707;
     background-image: url('../image/super_logo.png');
     background-repeat: no-repeat;
-    background-size: 86%;
+    background-size: 82%;
     background-position: center;
-    border-radius: var(--radius-lg);
+    clip-path: polygon(
+        0 27px,
+        27px 0,
+        calc(100% - 55px) 0,
+        100% 55px,
+        100% calc(100% - 27px),
+        calc(100% - 27px) 100%,
+        43px 100%,
+        0 calc(100% - 43px)
+    );
+    position: relative;
+    z-index: 1;
 }
 
 .slider-content {
     width: 46%;
-    max-width: 400px;
+    max-width: 420px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    position: relative;
+    z-index: 1;
 }
 
 .slider-content .title:not(.super-title) {
-    font-family: var(--text-font);
-    font-size: 14px;
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
     font-weight: 400;
     color: var(--text-secondary);
     letter-spacing: 0;
@@ -468,7 +603,8 @@ input::placeholder {
 }
 
 .slise .title {
-    font-family: var(--text-font);
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
     font-weight: 400;
     color: var(--text-muted);
@@ -486,7 +622,7 @@ input::placeholder {
     content: '';
     flex: 1;
     height: 1px;
-    background: rgba(255, 255, 255, 0.09);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .slise p {
@@ -500,7 +636,7 @@ input::placeholder {
 .filter {
     background: var(--bg-panel);
     border: var(--border-crisp);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xs);
     box-shadow: var(--shadow-modal);
 }
 
@@ -526,11 +662,15 @@ input::placeholder {
 
     padding: 24px 28px 28px !important;
     overflow-y: auto;
-    background-color: var(--bg-panel) !important;
+    background-color: #0B0B0B !important;
+    background-image: linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0.25) 100%) !important;
+    background-size: 100% 2px !important;
+    background-repeat: no-repeat !important;
+    background-position: top center !important;
     border: var(--border-crisp) !important;
-    border-radius: var(--radius-lg) !important;
+    border-radius: var(--radius-xs) !important;
     box-shadow:
-        0 0 0 100vmax rgba(0, 0, 0, 0.78),
+        0 0 0 100vmax rgba(0, 0, 0, 0.86),
         var(--shadow-modal) !important;
     animation: modalReveal 200ms var(--ease) forwards;
 }
@@ -566,7 +706,7 @@ input::placeholder {
 }
 
 #toPass:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
 }
 
 @keyframes fadeReveal {
@@ -585,7 +725,7 @@ input::placeholder {
 }
 
 /* ==========================================================================
-   CHAT WORKSPACE (.chat-page) — 24% / 76% PROPORTIONS
+   CHAT WORKSPACE (.chat-page) — 24% / 76% PURE BLACK MONOCHROME
    ========================================================================== */
 .chat-page {
     display: none;
@@ -610,7 +750,7 @@ input::placeholder {
     min-width: 280px;
     height: 100%;
     padding: 0 12px 12px 12px;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-deep);
     border-right: var(--border-hairline);
     overflow-y: auto;
     overflow-x: hidden;
@@ -629,23 +769,23 @@ input::placeholder {
     border-radius: 0;
     border: none;
     border-bottom: var(--border-hairline);
-    background: var(--bg-canvas);
+    background: var(--bg-deep);
     cursor: default;
 }
 
 .chats-panel > .chat-panel-element.center:first-child:hover {
-    background: var(--bg-canvas);
+    background: var(--bg-deep);
     border-color: transparent;
     border-bottom: var(--border-hairline);
 }
 
 .chats-panel > .chat-panel-element.center:first-child .title {
     margin: 0;
-    font-family: var(--title-font);
+    font-family: var(--display-font);
     font-size: 16px;
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--text-primary);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--accent-hover);
 }
 
 /* Right Workspace (76%) */
@@ -705,14 +845,23 @@ input::placeholder {
     padding: 32px 28px;
     background: var(--bg-panel);
     border: var(--border-crisp);
-    border-radius: var(--radius-lg);
+    clip-path: polygon(
+        0 16px,
+        16px 0,
+        calc(100% - 20px) 0,
+        100% 20px,
+        100% calc(100% - 16px),
+        calc(100% - 16px) 100%,
+        20px 100%,
+        0 calc(100% - 20px)
+    );
     box-shadow: var(--shadow-modal);
 }
 
 .absolut-messages:not(#user-settings-panel) div img {
     width: 48px;
     height: 48px;
-    opacity: 0.9;
+    opacity: 0.92;
 }
 
 .absolut-messages:not(#user-settings-panel) div h2.title {
@@ -741,7 +890,7 @@ input::placeholder {
     margin: 2px 0;
     background-color: transparent;
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     cursor: pointer;
     overflow: hidden;
     transition:
@@ -759,19 +908,8 @@ input::placeholder {
 .active-chat,
 .active-user {
     background-color: var(--bg-active) !important;
-    border-color: var(--border-crisp) !important;
+    border: var(--border-strong) !important;
     box-shadow: var(--highlight-top);
-}
-
-.active-chat::before,
-.active-user::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background-color: var(--accent-hover);
 }
 
 .active-chat .text,
@@ -783,7 +921,7 @@ input::placeholder {
 .user-img {
     width: 32px !important;
     height: 32px !important;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     object-fit: cover;
     flex-shrink: 0;
     border: var(--border-hairline);
@@ -803,7 +941,8 @@ input::placeholder {
     min-height: 40px;
     background-color: var(--bg-elevated);
     border: var(--border-crisp);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
     box-shadow: var(--highlight-top);
     cursor: pointer;
     transition:
@@ -813,8 +952,8 @@ input::placeholder {
 }
 
 #new-chat-btn .text {
-    font-family: var(--text-font);
-    font-size: 13px;
+    font-family: var(--mono-font);
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--text-primary);
 }
@@ -837,7 +976,7 @@ input::placeholder {
     min-width: 280px;
     height: 100%;
     padding: 12px;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-deep);
     border-right: var(--border-hairline);
     display: flex;
     flex-direction: column;
@@ -885,7 +1024,7 @@ input::placeholder {
     margin: 0;
     padding: 0;
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
 }
 
 .input-search {
@@ -896,7 +1035,7 @@ input::placeholder {
     font-size: 13px;
     background-color: var(--bg-void);
     border: var(--border-crisp);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
 }
 
 .contacts-title {
@@ -913,9 +1052,9 @@ input::placeholder {
 }
 
 .contacts-title h2 {
-    font-family: var(--text-font);
+    font-family: var(--mono-font);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 400;
     color: var(--text-muted);
     letter-spacing: 0;
     margin: 0;
@@ -924,7 +1063,7 @@ input::placeholder {
 .contacts-title img {
     width: 48px !important;
     height: 48px !important;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     object-fit: cover;
     border: var(--border-hairline);
 }
@@ -941,7 +1080,7 @@ input::placeholder {
     padding: 8px 20px;
     align-items: center;
     justify-content: flex-start;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-deep);
     border-bottom: var(--border-hairline);
     z-index: 2;
 }
@@ -956,7 +1095,7 @@ input::placeholder {
     margin: 0;
     padding: 0 8px;
     border: 1px solid transparent;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     background: transparent !important;
     cursor: pointer;
     transition:
@@ -983,7 +1122,7 @@ input::placeholder {
     margin: 0;
     border: none;
     background: transparent !important;
-    color: var(--text-primary);
+    color: var(--accent-hover);
     font-family: var(--title-font);
     font-size: 15px;
     font-weight: 500;
@@ -994,7 +1133,7 @@ input::placeholder {
 .chat-title-panel img {
     width: 36px;
     height: 36px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     object-fit: cover;
     flex-shrink: 0;
     border: var(--border-hairline);
@@ -1051,7 +1190,7 @@ input::placeholder {
 .message-img {
     width: 28px;
     height: 28px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-xs);
     align-self: flex-end;
     object-fit: cover;
     flex-shrink: 0;
@@ -1075,15 +1214,14 @@ input::placeholder {
     padding: 12px 16px;
     background-color: var(--bg-panel);
     border: var(--border-hairline);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     word-break: break-word;
 }
 
-/* Outgoing Message — Elevated Graphite with White Edge */
+/* Outgoing Message */
 .right .message-content {
     background-color: var(--bg-active);
-    border: var(--border-crisp);
-    border-right: 2px solid var(--accent-hover);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     box-shadow: var(--highlight-top);
 }
 
@@ -1125,7 +1263,7 @@ input::placeholder {
     align-items: center;
     gap: 8px;
     padding: 0 24px;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-deep);
     border-top: var(--border-hairline);
 }
 
@@ -1145,7 +1283,7 @@ input::placeholder {
     font-family: var(--text-font);
     font-size: 14px;
     border: var(--border-crisp);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     transition:
         background-color var(--dur-fast) var(--ease),
         border-color var(--dur-fast) var(--ease);
@@ -1171,7 +1309,7 @@ input::placeholder {
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     font-family: var(--mono-font);
     font-variant-numeric: tabular-nums;
     font-size: 16px;
@@ -1187,7 +1325,7 @@ input::placeholder {
 }
 
 .input-type-button:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
     background-color: var(--bg-hover) !important;
     border-color: var(--border-crisp) !important;
 }
@@ -1195,13 +1333,13 @@ input::placeholder {
 #send-button {
     background-color: var(--accent-solid) !important;
     color: var(--accent-ink) !important;
-    border-color: var(--accent-solid) !important;
+    border: none !important;
     font-weight: 600;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
 }
 
 #send-button:hover {
     background-color: var(--accent-hover) !important;
-    border-color: var(--accent-hover) !important;
 }
 
 /* ==========================================================================
@@ -1226,7 +1364,7 @@ input::placeholder {
     max-height: 100vh !important;
 
     padding: 16px 20px 24px;
-    background-color: var(--bg-canvas) !important;
+    background-color: var(--bg-deep) !important;
     border-left: var(--border-hairline);
     box-shadow: var(--shadow-modal);
     z-index: 20;
@@ -1261,7 +1399,7 @@ input::placeholder {
     font-family: var(--title-font);
     font-size: 18px;
     font-weight: 500;
-    color: var(--text-primary);
+    color: var(--accent-hover);
 }
 
 #user-status {
@@ -1275,17 +1413,17 @@ input::placeholder {
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding: 4px 12px;
+    padding: 8px 16px;
     gap: 0;
     background-color: var(--bg-panel);
     border: var(--border-hairline);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
 }
 
 .additional-info .chat-panel-element {
     height: auto;
     min-height: auto;
-    padding: 12px 4px;
+    padding: 12px;
     margin: 0;
     justify-content: space-between;
     border-radius: 0;
@@ -1315,8 +1453,8 @@ input::placeholder {
     font-family: var(--mono-font);
     font-size: 12px;
     background-color: var(--bg-void);
-    border: 1px dashed rgba(255, 255, 255, 0.22);
-    border-radius: var(--radius-md);
+    border: 1px dashed rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-xs);
     color: var(--text-secondary);
 }
 
@@ -1327,7 +1465,7 @@ input::placeholder {
     padding: 12px;
     background-color: var(--bg-void);
     border: var(--border-hairline);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-xs);
     color: var(--text-secondary);
     font-family: var(--mono-font);
     font-size: 12px;
@@ -1367,8 +1505,9 @@ footer {
 }
 
 .link:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
     text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 /* ==========================================================================
@@ -1377,6 +1516,10 @@ footer {
 @media (max-width: 1024px) {
     .slider.container {
         gap: 36px;
+    }
+    .start-page > .slider.container:not(.absolut)::before,
+    .start-page > .slider.container:not(.absolut)::after {
+        height: 400px;
     }
     .gradient-image {
         height: 380px;
@@ -1405,6 +1548,11 @@ footer {
         text-align: center;
         padding: 24px 16px;
         gap: 24px;
+    }
+
+    .start-page > .slider.container:not(.absolut)::before,
+    .start-page > .slider.container:not(.absolut)::after {
+        display: none;
     }
 
     .gradient-image {
