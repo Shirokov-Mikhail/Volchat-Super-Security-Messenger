@@ -1,1 +1,0 @@
-SELECT `Login` FROM volchat.users WHERE `id`=72

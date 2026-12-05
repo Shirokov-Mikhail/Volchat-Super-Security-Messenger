@@ -6,13 +6,38 @@ import sys
 from pathlib import Path
 
 
+def venv_python_path(venv_dir: str | Path) -> Path:
+    """Возвращает ожидаемый путь к интерпретатору Python внутри указанного venv."""
+    return (
+        Path(venv_dir) / "Scripts" / "python.exe"
+        if os.name == "nt"
+        else Path(venv_dir) / "bin" / "python"
+    )
+
+
+def find_existing_venv_python() -> str:
+    """Возвращает Python из активного или существующего .venv/venv, иначе sys.executable."""
+    candidates: list[Path] = []
+    active_venv = os.getenv("VIRTUAL_ENV")
+    if active_venv:
+        candidates.append(venv_python_path(active_venv))
+    if sys.prefix != sys.base_prefix:
+        candidates.append(Path(sys.executable))
+    candidates.extend((venv_python_path(".venv"), venv_python_path("venv")))
+
+    for candidate in candidates:
+        if candidate.exists():
+            return str(candidate)
+    return sys.executable
+
+
 def install_packages(*, enable_avatars: bool = True) -> str:
     """Создаёт venv (если отсутствует), ставит зависимости из requirements.txt и плагины."""
-    venv_python = (
-        Path("venv") / "Scripts" / "python.exe"
-        if os.name == "nt"
-        else Path("venv") / "bin" / "python"
-    )
+    existing = find_existing_venv_python()
+    if existing != sys.executable or sys.prefix != sys.base_prefix:
+        venv_python = Path(existing)
+    else:
+        venv_python = venv_python_path("venv")
 
     if not venv_python.exists():
         print("  Создаю виртуальное окружение venv...")

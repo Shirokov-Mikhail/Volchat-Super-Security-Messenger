@@ -9,7 +9,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from installer.deps_manager import install_packages
+from installer.deps_manager import find_existing_venv_python, install_packages
 from installer.env_manager import sync_env_file
 from installer.healthcheck import check_services
 
@@ -76,13 +76,43 @@ def _load_existing_defaults(env_path: str | Path = ".env") -> dict[str, str]:
 
 
 def _resolve_existing_venv_python() -> str:
-    """Возвращает путь к Python внутри venv, если окружение уже создано, иначе sys.executable."""
-    candidate = (
-        Path("venv") / "Scripts" / "python.exe"
-        if os.name == "nt"
-        else Path("venv") / "bin" / "python"
-    )
-    return str(candidate) if candidate.exists() else sys.executable
+    """Возвращает путь к Python внутри .venv или venv, если окружение создано, иначе sys.executable."""
+    return find_existing_venv_python()
+
+
+def _resolve_int_default(
+        existing: dict[str, str],
+        key: str,
+        fallback: int,
+        *,
+        min_value: int,
+        max_value: int | None = None,
+        strict: bool = False,
+) -> int:
+    """Безопасно парсит целое число из .env с проверкой диапазона."""
+    raw = existing.get(key)
+    if raw is None or not raw.strip():
+        return fallback
+
+    raw_clean = raw.strip()
+    try:
+        value = int(raw_clean)
+    except ValueError as exc:
+        msg = f"Некорректное целочисленное значение {key}={raw!r} в .env"
+        if strict:
+            raise ValueError(msg) from exc
+        Term.warn(f"{msg}; используется {fallback}")
+        return fallback
+
+    if value < min_value or (max_value is not None and value > max_value):
+        bounds = f"{min_value}..{max_value}" if max_value is not None else f">= {min_value}"
+        msg = f"Значение {key}={value} вне допустимого диапазона ({bounds})"
+        if strict:
+            raise ValueError(msg)
+        Term.warn(f"{msg}; используется {fallback}")
+        return fallback
+
+    return value
 
 
 def ask_text(prompt: str, default: str, *, auto: bool = False) -> str:
@@ -92,16 +122,43 @@ def ask_text(prompt: str, default: str, *, auto: bool = False) -> str:
     return raw if raw else default
 
 
-def ask_port(prompt: str, default: int, *, auto: bool = False) -> int:
+def ask_int(
+        prompt: str,
+        default: int,
+        *,
+        min_value: int = 0,
+        max_value: int | None = None,
+        auto: bool = False,
+        error_msg: str | None = None,
+) -> int:
     if auto:
         return default
     while True:
         raw = input(f"  {Term.BOLD}?{Term.RESET} {prompt} {Term.DIM}[{default}]{Term.RESET}: ").strip()
         if not raw:
             return default
-        if raw.isdigit() and 1 <= int(raw) <= 65_535:
-            return int(raw)
-        Term.warn("Введите корректный номер порта от 1 до 65535.")
+        try:
+            value = int(raw)
+        except ValueError:
+            value = None
+        if value is not None and value >= min_value and (max_value is None or value <= max_value):
+            return value
+        if error_msg:
+            Term.warn(error_msg)
+        else:
+            bounds = f"от {min_value} до {max_value}" if max_value is not None else f">= {min_value}"
+            Term.warn(f"Введите корректное целое число ({bounds}).")
+
+
+def ask_port(prompt: str, default: int, *, auto: bool = False) -> int:
+    return ask_int(
+        prompt,
+        default,
+        min_value=1,
+        max_value=65_535,
+        auto=auto,
+        error_msg="Введите корректный номер порта от 1 до 65535.",
+    )
 
 
 def ask_secret(prompt: str, default: str = "", *, auto: bool = False) -> str:
@@ -167,22 +224,37 @@ def collect_config(args: argparse.Namespace) -> InstallerConfig:
     existing = _load_existing_defaults()
     # В режиме --check или --auto не задаём интерактивные вопросы
     silent = args.auto or args.check
+    strict = bool(args.check)
 
-    default_env = existing.get("FLASK_ENV", "development")
+    default_env = existing.get("FLASK_ENV") or "development"
     env_mode = ask_text("Режим работы (development / production)", default_env, auto=silent)
     if env_mode not in ("development", "production"):
         Term.warn(f"Неизвестный режим '{env_mode}', установлено значение 'development'")
         env_mode = "development"
 
-    mysql_host = ask_text("MySQL хост", existing.get("MYSQL_HOST", "localhost"), auto=silent)
-    mysql_port = ask_port("MySQL порт", int(existing.get("MYSQL_PORT", "3306")), auto=silent)
-    mysql_user = ask_text("MySQL пользователь", existing.get("MYSQL_USER", "root"), auto=silent)
+    mysql_host = ask_text("MySQL хост", existing.get("MYSQL_HOST") or "localhost", auto=silent)
+    mysql_port = ask_port(
+        "MySQL порт",
+        _resolve_int_default(existing, "MYSQL_PORT", 3306, min_value=1, max_value=65_535, strict=strict),
+        auto=silent,
+    )
+    mysql_user = ask_text("MySQL пользователь", existing.get("MYSQL_USER") or "root", auto=silent)
     mysql_password = ask_secret("MySQL пароль", existing.get("MYSQL_PASSWORD", ""), auto=silent)
-    mysql_db = ask_text("Имя базы данных", args.db or existing.get("MYSQL_DB", "volchat_1"), auto=silent)
+    mysql_db = ask_text("Имя базы данных", args.db or existing.get("MYSQL_DB") or "volchat", auto=silent)
 
-    redis_host = ask_text("Redis хост", existing.get("REDIS_HOST", "localhost"), auto=silent)
-    redis_port = ask_port("Redis порт", int(existing.get("REDIS_PORT", "6379")), auto=silent)
-    redis_db = int(ask_text("Номер базы Redis", existing.get("REDIS_DB", "0"), auto=silent))
+    redis_host = ask_text("Redis хост", existing.get("REDIS_HOST") or "localhost", auto=silent)
+    redis_port = ask_port(
+        "Redis порт",
+        _resolve_int_default(existing, "REDIS_PORT", 6379, min_value=1, max_value=65_535, strict=strict),
+        auto=silent,
+    )
+    redis_db = ask_int(
+        "Номер базы Redis",
+        _resolve_int_default(existing, "REDIS_DB", 0, min_value=0, strict=strict),
+        min_value=0,
+        auto=silent,
+        error_msg="Введите корректный неотрицательный номер базы Redis.",
+    )
 
     default_avatars = existing.get("ENABLE_AVATARS", "true").lower() in ("true", "1", "yes")
     enable_avatars = ask_bool("Установить плагин аватарок (Pillow)?", default=default_avatars, auto=silent)
@@ -222,9 +294,8 @@ def main() -> int:
             return 1
 
     Term.step(1, 4, "Настройка конфигурации (.env)")
-    config = collect_config(args)
-
     try:
+        config = collect_config(args)
         sync_env_file(config, check_only=args.check)
         if args.check:
             Term.ok("Файл .env прошёл проверку целостности и длины ключей")

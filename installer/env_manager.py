@@ -96,6 +96,18 @@ def _ensure_gitignore(gitignore_path: Path) -> None:
         gitignore_path.write_text(f"{content}{prefix}.env\n", encoding="utf-8")
 
 
+def _validate_int_key(values: dict[str, str], key: str, *, min_value: int, max_value: int | None = None) -> None:
+    """Проверяет, что целочисленный параметр .env корректен и укладывается в диапазон."""
+    raw = values.get(key, "").strip()
+    try:
+        num = int(raw)
+    except ValueError as exc:
+        raise ValueError(f"Параметр {key} должен быть целым числом (получено {raw!r}).") from exc
+    if num < min_value or (max_value is not None and num > max_value):
+        bounds = f"{min_value}..{max_value}" if max_value is not None else f">= {min_value}"
+        raise ValueError(f"Параметр {key}={num} вне допустимого диапазона ({bounds}).")
+
+
 def sync_env_file(
         config: Any,
         *,
@@ -113,6 +125,9 @@ def sync_env_file(
         missing = [k for k in REQUIRED_KEYS if k not in existing]
         if missing:
             raise ValueError(f"В {target} отсутствуют обязательные ключи: {', '.join(missing)}")
+        _validate_int_key(existing, "MYSQL_PORT", min_value=1, max_value=65_535)
+        _validate_int_key(existing, "REDIS_PORT", min_value=1, max_value=65_535)
+        _validate_int_key(existing, "REDIS_DB", min_value=0)
         weak = [k for k in SECRET_KEYS if not _is_valid_secret(existing.get(k))]
         if weak:
             raise ValueError(f"Слабые или короткие секретные ключи (< 32 символов): {', '.join(weak)}")
