@@ -2,7 +2,7 @@
 import { appState } from './state.js';
 import { ui, chat_panel_additionl_elements } from './ui.js';
 import { socket } from './socket.js';
-import { encryptChatMessage } from './crypto.js';
+import {encryptChatMessage, loadDecryptedKeyFromLocal, generateSenderKey, wrapSenderKey} from './crypto.js';
 
 export function auth() {
     if (ui.email_auth.value === '' || ui.password_auth.value === '') return;
@@ -80,13 +80,70 @@ export function closeNewChat() {
     openChat(-1, -1);
 }
 
-export function makeNewChat() {
-    socket.emit('make_new_chat', {
-        users: appState.users_selected,
-        user_id: Number(appState.user_id),
-        name: ui.send_message.value,
-        token: appState.jwt_token
-    });
+export async function makeNewChat() {
+    const selectedUsers = [...new Set(
+        appState.users_selected
+            .map(id => Number(id))
+            .filter(id => !Number.isNaN(id) && id !== Number(appState.user_id))
+    )];
+    if (selectedUsers.length === 0) return;
+
+    if (selectedUsers.length === 1) {
+
+        socket.emit('make_new_chat', {
+            users: selectedUsers,
+            user_id: Number(appState.user_id),
+            name: ui.send_message.value,
+            token: appState.jwt_token,
+            members_keys: []
+        });
+    }else {
+
+        const payload = {
+            'users': selectedUsers,
+            'user_id': Number(appState.user_id),
+            'name': ui.send_message.value.trim() || 'Новый чат',
+            'token': appState.jwt_token
+        };
+
+        const myPrivateKey = appState.privatekey || await loadDecryptedKeyFromLocal();
+        const senderKey = await generateSenderKey();
+        const membersKeys = [];
+        const myPublicKey = appState.publickey;
+
+        const myEnvelope = await wrapSenderKey(senderKey, myPrivateKey, myPublicKey);
+        membersKeys.push({
+            'user_id': Number(appState.user_id),
+            'sender_key': myEnvelope.encryptedKeyBase64,
+            'iv': myEnvelope.ivBase64,
+            'role': 'host'
+        });
+        // for (const [memberId, memberName, publicKey] of appState.famous_users['members']) {
+        //     if (!appState.users_selected.includes(Number(memberId))) continue;
+        //
+        //     const envelope = await wrapSenderKey(senderKey, myPrivateKey, publicKey);
+        //     membersKeys.push({
+        //         user_id: Number(memberId),
+        //         sender_key: envelope.encryptedKeyBase64,
+        //         iv: envelope.ivBase64
+        //     });
+        for (const targetId of payload.users) {
+            if (Number(targetId) === Number(appState.user_id)) continue;
+            console.log(`${targetId}`);
+            const memberRow = appState.famous_users['members'].find(m => Number(m[0]) === Number(targetId));
+            if (!memberRow || !memberRow[2]) continue;
+
+            const envelope = await wrapSenderKey(senderKey, myPrivateKey, memberRow[2]);
+            membersKeys.push({
+                'user_id': Number(targetId),
+                'sender_key': envelope.encryptedKeyBase64,
+                'iv': envelope.ivBase64
+            });
+        }
+        payload['members_keys'] = membersKeys;
+        /*Генрация ключей пользователей */
+        socket.emit('make_new_chat', payload);
+    }
 }
 
 export function newChat() {
@@ -117,7 +174,7 @@ export function updateNewChatContacts(data) {
         </div>`;
 
     for (let i = 0; i < data['members'].length; i++) {
-        const [memberId, memberName] = data['members'][i];
+        const [memberId, memberName, memberPublic] = data['members'][i];
         const cssClass = appState.users_selected.includes(Number(memberId)) ? 'active-user' : 'chat-panel-hover';
         htmlContent += `<button class="chat-panel-element ${cssClass}" onclick="new_chat_button_active(${memberId})">
             <h2 class="text">${memberName}</h2>
@@ -128,6 +185,14 @@ export function updateNewChatContacts(data) {
 }
 
 export function new_chat_button_active(user_id) {
-    appState.users_selected = [user_id];
-    updateNewChatContacts(appState.famous_users);
+    const targetId = Number(user_id);
+    if (Number.isNaN(targetId) || targetId === Number(appState.user_id)) return;
+    if (appState.users_selected.includes(targetId) === false) {
+        appState.users_selected.push(targetId);
+        console.log(appState.users_selected)
+        updateNewChatContacts(appState.famous_users);
+    }else {
+        appState.users_selected.splice(appState.users_selected.indexOf(targetId), 1);
+        updateNewChatContacts(appState.famous_users);
+    }
 }

@@ -42,13 +42,13 @@ socket.on('need-access-token', handleNeedAccessToken);
 socket.on('need-members', handleNeedMembers);
 socket.on('make_new_chat', handleMakeNewChat);
 
-document.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", async (event) => {
     if (event.code !== 'Enter') return;
 
     if (!appState.new_chat_activity) {
         send_messages();
     } else {
-        makeNewChat();
+        await makeNewChat();
         closeNewChat();
     }
 });

@@ -263,3 +263,79 @@ export async function clearLocalStorageKeys() {
     localStorage.removeItem('private');
     console.log("Локальное хранилище очищено от приватного ключа.");
 }
+/* 7. Генерация ключа отправителя / чата (AES-GCM 256) */
+export async function generateSenderKey() {
+    const senderKey = await window.crypto.subtle.generateKey(
+        {
+            name: "AES-GCM",
+            length: 256
+        },
+        true, // Обязательно true, чтобы можно было экспортировать и упаковать для участников
+        ["encrypt", "decrypt"]
+    );
+    console.log("Ключ отправителя (AES-256) успешно сгенерирован!");
+    return senderKey;
+}
+
+/* 8. Упаковка ключа отправителя в конверт для конкретного участника */
+export async function wrapSenderKey(senderKey, myPrivateKey, targetPublicKeyJwk) {
+    // Подстраховка: если публичный ключ пришел из БД строкой, парсим его в объект
+    const jwkObj = typeof targetPublicKeyJwk === 'string'
+        ? JSON.parse(targetPublicKeyJwk)
+        : targetPublicKeyJwk;
+
+    // 1. Вычисляем транспортный ключ ECDH (твой приватный + его публичный)
+    const targetPublicKey = await importFriendPublicKey(jwkObj);
+    const transportKey = await deriveSharedAESKey(myPrivateKey, targetPublicKey);
+
+    // 2. Выгружаем сырые байты ключа отправителя (32 байта)
+    const rawSenderKey = await window.crypto.subtle.exportKey("raw", senderKey);
+
+    // 3. Шифруем эти байты транспортным ключом со свежим IV
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const encryptedKeyBuffer = await window.crypto.subtle.encrypt(
+        { name: "AES-GCM", iv: iv },
+        transportKey,
+        rawSenderKey
+    );
+
+    return {
+        encryptedKeyBase64: bufferToBase64(encryptedKeyBuffer),
+        ivBase64: bufferToBase64(iv)
+    };
+}
+
+/* 9. Распаковка ключа отправителя при открытии чата */
+export async function unwrapSenderKey(encryptedKeyBase64, ivBase64, myPrivateKey, senderPublicKeyJwk) {
+    try {
+        const jwkObj = typeof senderPublicKeyJwk === 'string'
+            ? JSON.parse(senderPublicKeyJwk)
+            : senderPublicKeyJwk;
+
+        // 1. Вычисляем тот же транспортный ключ ECDH с тем, кто упаковал конверт
+        const senderPublicKey = await importFriendPublicKey(jwkObj);
+        const transportKey = await deriveSharedAESKey(myPrivateKey, senderPublicKey);
+
+        // 2. Расшифровываем сырые байты ключа
+        const encryptedBytes = base64ToUint8Array(encryptedKeyBase64);
+        const iv = base64ToUint8Array(ivBase64);
+
+        const rawSenderKey = await window.crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: iv },
+            transportKey,
+            encryptedBytes
+        );
+
+        // 3. Импортируем байты обратно в готовый CryptoKey для encryptChatMessage / decryptChatMessage
+        return await window.crypto.subtle.importKey(
+            "raw",
+            rawSenderKey,
+            { name: "AES-GCM", length: 256 },
+            true, // true, чтобы в будущем можно было переупаковать этот ключ для нового участника
+            ["encrypt", "decrypt"]
+        );
+    } catch (error) {
+        console.error("Ошибка распаковки ключа чата:", error);
+        return null;
+    }
+}

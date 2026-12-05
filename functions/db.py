@@ -40,7 +40,6 @@ class DataBaseLoader:
         try:
             with self.mysql.connection.cursor() as cur:
                 cur.execute(f'''SELECT `Login` FROM `users` WHERE `id`=%s; ''', (id,))
-                print(id)
                 db_data = cur.fetchone()
                 if db_data is None:
                     return ''
@@ -123,43 +122,75 @@ class DataBaseLoader:
                 into = [i[0] for i in cur.fetchall()]
                 cur.execute(f'''SELECT `content`, `author_id`, `iv` FROM `messages` WHERE `chat_id`=%s;''', (chat_id,))
 
-                all = [(i[0], True if int(i[1]) == user_id else False, i[2]) for i in cur.fetchall()]
+                all = [(i[0], True if int(i[1]) == int(user_id) else False, i[2]) for i in cur.fetchall()]
 
                 return out, into, all
         except Exception as e:
             print('load-messages', e)
             return [], [], []
 
-    #Только когда в чате 2 человек
-    def search_user_info(self, user_id, chat_id) -> tuple[bool, list]:
+    def search_user_info(self, user_id, chat_id) -> tuple[bool, list, list, list, list]:
         try:
 
             with self.mysql.connection.cursor() as cur:
-                cur.execute(f'''SELECT `user_id` FROM `chat_members` WHERE `user_id` <> %s AND `chat_id`=%s;''', (user_id, chat_id))
-                result = cur.fetchall()
+                cur.execute(f'''SELECT `user_id`, `sender_key`, `iv`, `role` FROM `chat_members` WHERE `user_id` <> %s AND `chat_id`=%s;''', (user_id, chat_id))
+                result = [row for row in cur.fetchall() if row[0] != 0]
                 if not result:
                     raise ValueError("No other members found in the chat.")
-                friends_id = list(filter(lambda x: x != 0, [i[0] for i in result]))[0]
+                friends_id = [i[0] for i in result]
+                friends_sender_key = [i[1] for i in result]
+                friends_iv = [i[2] for i in result]
+                friends_role = [i[3] for i in result]
 
-            return True, friends_id
+            return True, friends_id, friends_iv, friends_role, friends_sender_key
         except Exception as e:
             print('serch-user-info', e)
-            return False, []
+            return False, [], [], [], []
 
-    def load_friends_info(self, user_id, chat_id) -> tuple[str, str, int] | tuple[None, None, None]:
+    def search_my_info(self, user_id, chat_id) -> tuple[str, str, str, str, str]:
         try:
-            is_found, friend_id = self.search_user_info(user_id, chat_id)
+            with self.mysql.connection.cursor() as cur:
+                cur.execute(f'''SELECT `sender_key`, `iv`, `role` FROM `chat_members` WHERE `user_id` = %s AND `chat_id`=%s;''', (user_id, chat_id))
+                result = cur.fetchone()
+                cur.execute(f''' SELECT `Login`, `public_key` FROM `users` WHERE `id`=%s;''', (user_id,))
+                users_result = cur.fetchone()
+                return result[0], result[1], result[2], users_result[0], users_result[1]
+        except Exception as e:
+            print('search-my-info', e)
+            return '', '', '', '', ''
+
+    def load_friends_info(self, user_id, chat_id) -> tuple[list, int]:
+        try:
+            is_found, friends_id, friends_iv, friends_role, friends_sender_key = self.search_user_info(user_id, chat_id)
             if is_found:
+                all_my_friends_data = []
+                host_id = -1
                 with self.mysql.connection.cursor() as cur:
-                    cur.execute(f''' SELECT `Login`, `public_key` FROM `users` WHERE `id`=%s;''', (friend_id,))
-                    friend_login, public_key = cur.fetchone()
-                return friend_login, public_key, friend_id
+                    for friend_id, iv, role, sender_key in zip(friends_id, friends_iv, friends_role, friends_sender_key):
+                        cur.execute(f''' SELECT `Login`, `public_key` FROM `users` WHERE `id`=%s;''', (friend_id,))
+                        user_row = cur.fetchone()
+                        if not user_row:
+                            continue
+                        friend_login, public_key = user_row
+                        if role == 'host' or role == 'local':
+                            host_id = len(all_my_friends_data)
+                        all_my_friends_data.append([friend_id, friend_login, public_key, iv, role, sender_key])
+
+                if not all_my_friends_data:
+                    raise ValueError('User not found')
+                my_info = self.search_my_info(user_id, chat_id)
+                return all_my_friends_data + [[user_id, my_info[-2], my_info[-1], my_info[1], my_info[2], my_info[0]]], host_id
             else:
                 raise ValueError('User not found')
         except Exception as e:
             print('load Friends info', e)
-            return None, None, None
-
+            return [], -1
+    #
+    # def load_friends_info(self, my_id:int, friends_id: list, chat_id:int) -> tuple[bool, list]:
+    #     chat_members_data = []
+    #     for friend_id in friends_id:
+    #         chat_members_data.append(self.load_friend_info(friend_id, chat_id))
+    #
     def send_messages(self, message, user_id, chat_id, iv, type_message='text') -> bool:
         try:
             with self.mysql.connection.cursor() as cur:
@@ -174,21 +205,31 @@ class DataBaseLoader:
             return False
 
 
-    def generate_chat_members(self, chat_id, members:list) -> bool:
+    def generate_chat_members(self, chat_id, members: list, sender_keys: list | None = None, commit: bool = True) -> bool:
         try:
-
-            for member in members:
-                with self.mysql.connection.cursor() as cur:
-                    cur.execute(f'''INSERT INTO `chat_members`(`chat_id`, `user_id`) VALUES (%s,%s)''', (chat_id, member))
-                    self.mysql.connection.commit()
+            with self.mysql.connection.cursor() as cur:
+                if not sender_keys:
+                    for member in members:
+                        cur.execute('''INSERT INTO `chat_members`(`chat_id`, `user_id`) VALUES (%s,%s)''', (chat_id, member))
+                else:
+                    for member_info in sender_keys:
+                        role = member_info.get('role', 'member')
+                        cur.execute(
+                            '''INSERT INTO `chat_members`(`chat_id`, `user_id`, `sender_key`, `iv`, `role`)
+                               VALUES (%s, %s, %s, %s, %s)''',
+                            (chat_id, member_info['user_id'], member_info['sender_key'], member_info['iv'], role),
+                        )
+            if commit:
+                self.mysql.connection.commit()
             return True
         except Exception as e:
+            self.mysql.connection.rollback()
             print('generate', e)
             return False
 
-
-
-    def new_chat(self, name: str, members: list, description: str = None, chat_type: str = 'local') -> tuple[int, str]:
+    def new_chat(self, name: str, members: list, description: str | None = None, chat_type: str = 'local', sender_key: list | None = None) -> tuple[int, str]:
+        if sender_key is None:
+            sender_key = []
         try:
             final_name = name
             counter = 0
@@ -200,9 +241,9 @@ class DataBaseLoader:
                     counter += 1
                     final_name = f"{name}_{counter}"
                 query = "INSERT INTO `chats` (`name`, `type`, `description`) VALUES (%s, %s, %s)"
-                cur.execute(query, (final_name, chat_type, 'description'))
+                cur.execute(query, (final_name, chat_type, description))
                 chat_id = cur.lastrowid
-                if not self.generate_chat_members(chat_id, members):
+                if not self.generate_chat_members(chat_id, members, sender_key, commit=False):
                     self.mysql.connection.rollback()
                     return -1, ''
                 self.mysql.connection.commit()
@@ -216,8 +257,8 @@ class DataBaseLoader:
     def open_all_members_names(self) -> list:
         try:
             with self.mysql.connection.cursor() as cur:
-                cur.execute(f'''SELECT `id`, `Login` FROM `users`''')
-                all_users = [(i[0], i[1]) for i in cur.fetchall()]
+                cur.execute(f'''SELECT `id`, `Login`, `public_key` FROM `users`''')
+                all_users = [(i[0], i[1], i[2]) for i in cur.fetchall()]
                 return all_users
         except Exception as e:
             print('open all members names', e)

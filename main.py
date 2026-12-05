@@ -17,7 +17,7 @@ load_dotenv()
 #Flask app initialization
 app = Flask(__name__)
 app.config["MYSQL_HOST"] = os.getenv("MYSQL_HOST", "localhost")
-app.config["MYSQL_PORT"] = int(os.getenv("MYSQL_PORT", 3306))
+app.config["MYSQL_PORT"] = int(os.getenv("MYSQL_PORT") or 3306)
 app.config["MYSQL_USER"] = os.getenv("MYSQL_USER", "root")
 app.config["MYSQL_PASSWORD"] = os.getenv("MYSQL_PASSWORD", "")
 app.config["MYSQL_DB"] = os.getenv("MYSQL_DB", "volchat")
@@ -36,10 +36,20 @@ mysql = MySQL(app)
 socketio = SocketIO(app, cors_allowed_origins="*", manage_session=False)
 r = redis.Redis(
     host=os.getenv("REDIS_HOST", "localhost"),
-    port=int(os.getenv("REDIS_PORT", 6379)),
-    db=int(os.getenv("REDIS_DB", 0)),
+    port=int(os.getenv("REDIS_PORT") or 6379),
+    db=int(os.getenv("REDIS_DB") or 0),
     decode_responses=True
 )
+
+
+def _token_manager() -> TokenManager:
+    kwargs = {}
+    if ACCESS_SECRET:
+        kwargs["ACCESS_SECRET"] = ACCESS_SECRET
+    if REFRESH_SECRET:
+        kwargs["REFRESH_SECRET"] = REFRESH_SECRET
+    return TokenManager(mysql, **kwargs)
+
 
 #main page rander
 @app.route('/')
@@ -49,15 +59,16 @@ def index():
 @socketio.on('connect')
 def handle_connect(auth):
     token = auth.get('token') if auth else None
-    token_menager = TokenManager(mysql)
     if not token:
         print("Попытка подключения без токена")
         return
 
     try:
+        token_menager = _token_manager()
         payload = token_menager.verify_token(token, 'access')
         db = DataBaseLoader(mysql)
         login = db.select_user_id_where_login(payload.get('user_id'))
+        join_room(f'user_id_{payload.get("user_id")}')
         print(f"Пользователь {payload.get('user_id')} успешно подключен (SID: {request.sid})")
         print({'login': str(login), 'token': token, 'id': payload.get('user_id')})
         user_load_messages({'login': login, 'token': token, 'id': payload.get('user_id')})
@@ -80,7 +91,7 @@ def start_session(data):
             'error': None,
             'token': []
         }
-        db = TokenManager(mysql)
+        db = _token_manager()
         if db.check_token(data['token'], 'access')[0]:
 
             base['clients'] = db.load_chats(id)
@@ -97,7 +108,7 @@ def start_session(data):
         data = {
             "status": 'error',
             "clients": [],
-            'error': e,
+            'error': str(e),
             'token': None
         }
         emit('start-session', data)
@@ -107,7 +118,7 @@ def start_session(data):
 @socketio.on('auth')
 def user_load_messages(data):
     login: str = data['login']
-    db = TokenManager(mysql)
+    db = _token_manager()
     # login.capitalize()
     db_result, db_bool = db.auth(login)
     if db_bool:
@@ -143,11 +154,42 @@ def user_load_messages(data):
 def load_chat(data):
     db = None
     try:
-        db = TokenManager(mysql)
+        db = _token_manager()
+        print(data)
         if db.check_token(data['token'], 'access')[0]:
+
             out, into, all = db.load_messages(data['user_id'], data['chat_id'])
-            leave_room(f'chat_{data['old_chat_id']}')
-            friend_login, friend_public, friend_id = db.load_friends_info(data['user_id'], data['chat_id'])
+            if data.get('old_chat_id') is not None:
+                leave_room(f"chat_{data['old_chat_id']}")
+
+            all_my_friends_data, host_id = db.load_friends_info(data['user_id'], data['chat_id'])
+
+            len_my_friends_data = len(all_my_friends_data)
+            if not all_my_friends_data or len_my_friends_data < 2 or host_id < -1 or host_id >= len_my_friends_data:
+                emit('load-chat', {'status': 'error',
+                                   'error': 'Chat members not found',
+                                   'out': list(),
+                                   'into': list(),
+                                   'all': list(),
+                                   'friend_login': '',
+                                   'friend_id': 0,
+                                   'friend_public': ''
+                                   })
+                return
+
+            if host_id == -1:
+                if len_my_friends_data > 2:
+                    len_my_friends_data -= 1
+                    friend_id, friend_login, friend_public, iv, role, sender_key = all_my_friends_data[-1]
+                else:
+                    len_my_friends_data -= 1
+                    friend_id, friend_login, friend_public, iv, role, sender_key = all_my_friends_data[0]
+            else:
+                friend_id, friend_login, friend_public, _, _, _ = all_my_friends_data[host_id]
+
+                _, _, _, iv, role, sender_key = all_my_friends_data[-1]
+                len_my_friends_data -= 1
+
             room_name = f"chat_{data['chat_id']}"
             join_room(room_name)
             emit('load-chat', {'status': 'success',
@@ -156,7 +198,10 @@ def load_chat(data):
                                'all': list(all),
                                'friend_login': friend_login,
                                'friend_id': friend_id,
-                               'friend_public': friend_public
+                               'friend_public': friend_public,
+                                'sender_key': sender_key,
+                               'iv': iv,
+                               'count': len_my_friends_data
                                })
             return
         else:
@@ -232,23 +277,16 @@ def sending_messages(data):
     user_id = data['user_id']
     chat_id = data['chat_id']
     iv = data['iv']
-    db = TokenManager(mysql)
-    if db.send_messages(message, user_id, chat_id, iv) and db.check_token(data['token'], 'access')[0]:
+    db = _token_manager()
+    if not db.check_token(data['token'], 'access')[0]:
+        emit('need-new-access-token', {'status': 'success'})
+    elif db.send_messages(message, user_id, chat_id, iv):
         room_name = f"chat_{chat_id}"
         emit('new-message', {'status': 'success',
                              'author_id': user_id,
                              'chat_id': chat_id
             , 'text': message,
                              'iv': iv}, to=room_name)
-        # emit('load-chat', {'status': 'success',
-        #                    'out': list(out),
-        #                    'into': list(into),
-        #                    'all': list(all),
-        #                    'friend_login': friend_login,
-        #                    'friend_id': friend_id,
-        #                    }, to=room_name)
-    elif not db.check_token(data['token'], 'access')[0]:
-        emit('need-new-access-token', {'status': 'success'})
     else:
         emit('load-chat', {'status': 'error'})
 
@@ -269,21 +307,28 @@ def need_members(data):
 @socketio.on('make_new_chat')
 def make_new_chat(data):
     try:
-        db = TokenManager(mysql)
+        db = _token_manager()
         if db.check_token(data['token'], 'access')[0]:
-            users_id = data['users']
-            owner_id = [data['user_id']]
+            owner_id = int(data['user_id'])
+            users_id = list(dict.fromkeys(
+                int(uid) for uid in data.get('users', []) if int(uid) != owner_id
+            ))
+            if not users_id:
+                emit('make_new_chat', {'status': 'unsuccess'})
+                return
+            members_keys = data.get('members_keys', [])
             chat_type = 'local'
-            if len(data['users']) > 1:
+            if len(users_id) > 1:
                 chat_type = 'multi'
-            users_id = owner_id + users_id
-            chat_id, chat_name = db.new_chat(str(data['name']), users_id, chat_type=chat_type)
+                all_members = [owner_id] + users_id
+                print(all_members, members_keys)
+                chat_id, chat_name = db.new_chat(str(data['name']), all_members, chat_type=chat_type, sender_key=members_keys)
+            else:
+                all_members = [owner_id] + users_id
+                chat_id, chat_name = db.new_chat(str(data['name']), all_members, chat_type=chat_type)
             if chat_name:
                 emit('make_new_chat', {'status': 'success', 'chat_id': chat_id,
                                        'chat_name': chat_name})
-                load_chat({
-                    'chat_id': chat_id,
-                    'user_id': owner_id})
                 return
             emit('make_new_chat', {'status': 'unsuccess'})
         else:
@@ -335,7 +380,7 @@ def login():
         return None
     if verify_nonce_signature(saved_nonce, signature, public_key):
 
-        token_manager = TokenManager(mysql)
+        token_manager = _token_manager()
         access_token, refresh_token = token_manager.create_tokens(data['user_id'])
         token_manager.close()
         response = make_response(jsonify({
@@ -359,7 +404,7 @@ def login():
 @app.route('/refresh', methods=['POST'])
 def refresh():
     data = request.json
-    token_manager = TokenManager(mysql)
+    token_manager = _token_manager()
     login = data.get('login')
     old_access = data.get('token')
     user_id = data.get('user_id')

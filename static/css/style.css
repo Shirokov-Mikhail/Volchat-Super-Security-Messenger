@@ -1,149 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Tektur:wght@500;600;700&display=swap');
+
 /* ==========================================================================
-   ДИЗАЙН-СИСТЕМА: «ТАКТИЛЬНЫЙ МОНОХРОМ» (TACTILE MONOCHROME)
-   Строгий Dark-first монохром · Матовый обсидиан & студийный свет · Тактильные микро-взаимодействия
+   VOLCHAT — PURE BLACK MONOCHROME · JETBRAINS AIR ARCHITECTURE
+   Strict Black & White Ramp (#000000 → #222222 · #FFFFFF) · Standard Assets
    ========================================================================== */
 
 :root {
-    /* 1. ПАЛИТРА: СТРОГИЙ DARK-FIRST МОНОХРОМ */
-    /* Базовые поверхности и глубина слоев */
-    --bg-canvas: #09090b;             /* Доминирующий обсидиановый фон */
-    --bg-canvas-subtle: #0c0c0e;      /* Вторичная подложка */
-    --bg-surface: #111114;            /* Панели, сайдбар */
-    --bg-surface-raised: #16161a;     /* Карточки, приподнятые слои */
-    --bg-surface-elevated: #1a1a20;   /* Модальные окна, всплывающие меню */
-    --bg-surface-hover: #1f1f26;      /* Ховер состояние элементов списков */
-    --bg-surface-active: #26262e;     /* Активное состояние элементов */
+    /* 1. Typography */
+    --display-font: 'Tektur', 'IBM Plex Sans', sans-serif;
+    --title-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --text-font: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-    /* Матовое стекло */
-    --glass-bg: rgba(16, 16, 20, 0.78);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.03);
-    --glass-border: 1px solid rgba(255, 255, 255, 0.08);
-    --glass-border-hover: 1px solid rgba(255, 255, 255, 0.18);
-    --glass-highlight: rgba(255, 255, 255, 0.05);
+    /* 2. Pure Black & Charcoal Ramp (Zero Hue Saturation) */
+    --bg-void: #000000;
+    --bg-deep: #050505;
+    --bg-canvas: #0A0A0A;
+    --bg-panel: #101010;
+    --bg-elevated: #171717;
+    --bg-active: #202020;
+    --bg-hover: #262626;
 
-    /* Текстовая иерархия */
-    --text-primary: #fafafa;          /* Главные заголовки, ключевые CTA */
-    --text-secondary: #a1a1aa;        /* Основной комфортный текст (пепельный) */
-    --text-muted: #71717a;            /* Второстепенные подписи, плейсхолдеры (серебро) */
-    --text-dim: #52525b;              /* Разделители, неактивные элементы */
-    --text-inverted: #09090b;         /* Текст на белых кнопках/плашках */
+    /* 3. Three Monochrome Text Roles (>= 4.5:1 Contrast) */
+    --text-primary: #F5F5F5;
+    --text-secondary: #A8A8A8;
+    --text-muted: #858585;
 
-    /* Границы (Borders) */
-    --border-subtle: 1px solid rgba(255, 255, 255, 0.08);
-    --border-hover: 1px solid rgba(255, 255, 255, 0.20);
-    --border-focus: rgba(255, 255, 255, 0.38);
-    --border-active: 1px solid rgba(255, 255, 255, 0.30);
-    --border-panel: 1px solid rgba(255, 255, 255, 0.06);
+    /* 4. Pure White Action Accent */
+    --accent-solid: #F2F2F2;
+    --accent-hover: #FFFFFF;
+    --accent-ink: #000000;
 
-    /* Бабблы сообщений */
-    --bubble-in-bg: #141418;
-    --bubble-in-border: 1px solid rgba(255, 255, 255, 0.07);
-    --bubble-in-text: #e4e4e7;
-    --bubble-out-bg: #222228;
-    --bubble-out-border: 1px solid rgba(255, 255, 255, 0.14);
-    --bubble-out-text: #fafafa;
-    --bubble-time-in: #71717a;
-    --bubble-time-out: #a1a1aa;
+    /* 5. Architectural Hairlines */
+    --border-hairline: 1px solid rgba(255, 255, 255, 0.1);
+    --border-subtle: 1px solid rgba(255, 255, 255, 0.06);
+    --border-crisp: 1px solid rgba(255, 255, 255, 0.2);
+    --border-strong: 1px solid rgba(255, 255, 255, 0.48);
 
-    /* Поля ввода */
-    --input-bg: rgba(18, 18, 22, 0.85);
-    --input-bg-focus: #15151a;
-    --input-border: rgba(255, 255, 255, 0.09);
-    --input-border-hover: rgba(255, 255, 255, 0.22);
-    --input-border-focus: rgba(255, 255, 255, 0.40);
+    /* 6. Nested Radii (4px grid) */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
 
-    /* 2. ТИПОГРАФИКА */
-    --font-title: 'Unbounded', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    /* 7. Neutral Depth */
+    --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.88);
+    --shadow-shard: 0 18px 48px rgba(0, 0, 0, 0.78);
+    --highlight-top: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
-    /* 3. СКРУГЛЕНИЯ */
-    --radius-xs: 6px;
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 18px;
-    --radius-xl: 26px;
-    --radius-pill: 9999px;
-
-    /* 4. ТЕНИ И СВЕТ */
-    --shadow-card: 0 20px 50px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --shadow-modal: 0 32px 70px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    --shadow-bubble: 0 2px 8px rgba(0, 0, 0, 0.35);
-    --shadow-btn-cta: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 255, 255, 0.12);
-    --shadow-btn-cta-hover: 0 6px 26px rgba(255, 255, 255, 0.22);
-
-    /* 5. МИКРО-ВЗАИМОДЕЙСТВИЯ */
-    --transition-tactile: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    --transition-fast: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-
-    /* Служебные */
-    --error-color: #f87171;
-    --foter-font-size: 12.5px;
-    --fs-input: 14.5px;
-    --fs-base: 14.5px;
-
-    /* Совместимость с legacy именами */
-    --main-fone-color: var(--bg-canvas);
-    --sidebar-bg: var(--bg-surface);
-    --panel-bg: var(--bg-surface-raised);
-    --panel-hover: var(--bg-surface-hover);
-    --panel-active: var(--bg-surface-active);
-    --main-font-color: var(--text-primary);
-    --font-muted: var(--text-secondary);
-    --font-subtle: var(--text-muted);
-    --accent-color: var(--text-primary);
-    --x-primary-btn: #ffffff;
-    --x-primary-text: #09090b;
+    /* 8. Motion */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-enter: 320ms;
 }
 
 /* ==========================================================================
-   БАЗОВАЯ СТРУКТУРА & ЭФФЕКТ МАТОВОГО ОБСИДИАНА СО СТУДИЙНЫМ СВЕТОМ
+   BASE CANVAS & BROWSER SURFACES
    ========================================================================== */
 *, *::before, *::after {
     box-sizing: border-box;
 }
 
-body, html {
+html, body {
     margin: 0;
     padding: 0;
-    height: 100vh;
     width: 100vw;
+    height: 100vh;
     overflow: hidden;
-    background-color: var(--bg-canvas);
-    font-family: var(--font-body);
-    color: var(--text-secondary);
-    line-height: 1.6;
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--text-font);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--accent-hover);
     position: relative;
 }
 
-/* Сигнатурная фишка: Текстура пленочного зерна (noise) матового картона/анодированного металла */
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-    opacity: 0.032;
-    pointer-events: none;
-    z-index: 999;
+::selection {
+    background-color: var(--accent-hover);
+    color: var(--accent-ink);
 }
 
-/* Главный холст со студийным мягким светом (Spotlight) */
 main {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
     width: 100%;
+    height: 100vh;
     overflow: hidden;
     position: relative;
-    background-color: var(--bg-canvas);
-    background-image:
-        radial-gradient(ellipse 900px 520px at 50% -60px, #1f1f25 0%, rgba(31, 31, 37, 0.45) 40%, transparent 75%),
-        radial-gradient(circle 600px at 85% 95%, rgba(26, 26, 32, 0.5) 0%, transparent 70%);
+    background-color: var(--bg-void);
 }
 
 main > * {
@@ -160,11 +109,11 @@ main > * {
 }
 
 /* ==========================================================================
-   КАСТОМНЫЙ МОНОХРОМНЫЙ СКРОЛЛБАР
+   SCROLLBAR
    ========================================================================== */
 ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -172,87 +121,82 @@ main > * {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-pill);
-    transition: var(--transition-fast);
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.34);
 }
 
 * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 /* ==========================================================================
-   ТИПОГРАФИКА
+   TYPOGRAPHY
    ========================================================================== */
 .title {
-    font-size: 16.5px;
-    font-weight: 600;
+    font-family: var(--title-font);
+    font-size: 16px;
+    font-weight: 500;
     color: var(--text-primary);
-    font-family: var(--font-title);
     margin: 0 0 12px 0;
-    letter-spacing: -0.02em;
-    line-height: 1.35;
+    letter-spacing: 0;
+    line-height: 1.3;
 }
 
-/* Главный заголовок: жидкий металл / градиент от чисто белого к серебру */
 .super-title {
-    font-family: var(--font-title);
-    font-size: clamp(30px, 3.8vw, 48px);
-    line-height: 1.12;
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 50%, #a1a1aa 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    margin-bottom: 24px;
-    text-shadow: 0 2px 20px rgba(255, 255, 255, 0.04);
+    font-family: var(--display-font);
+    font-size: clamp(32px, 3.8vw, 48px);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--accent-hover);
+    margin: 0 0 20px 0;
 }
 
 .text {
-    color: var(--text-secondary);
-    font-family: var(--font-body);
+    font-family: var(--text-font);
+    font-size: 14px;
     font-weight: 400;
-    font-size: var(--fs-base);
-    line-height: 1.6;
+    color: var(--text-primary);
+    line-height: 1.5;
     margin: 0;
 }
 
+.medium {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.white {
+    color: var(--accent-hover);
+}
+
 .smaller-text {
-    font-size: 12.5px;
+    font-family: var(--text-font);
+    font-size: 12px;
+    font-weight: 400;
     line-height: 1.5;
     color: var(--text-muted);
     background: transparent;
     border: none;
     text-decoration: none;
-    transition: var(--transition-tactile);
     cursor: pointer;
+    transition: color var(--dur-fast) var(--ease);
 }
 
 .smaller-text:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
     text-decoration: underline;
-    text-underline-offset: 3px;
-    text-decoration-color: rgba(255, 255, 255, 0.4);
-}
-
-.white {
-    color: var(--text-primary);
-}
-
-.medium {
-    font-size: 14.5px;
-    font-weight: 500;
-    color: var(--text-primary);
+    text-underline-offset: 4px;
 }
 
 /* ==========================================================================
-   UI ЭЛЕМЕНТЫ: ТАКТИЛЬНЫЕ КНОПКИ И ИНПУТЫ
+   CONTROLS: BUTTONS & INPUTS (CHAMFERED JETBRAINS GEOMETRY)
    ========================================================================== */
 .button {
     display: inline-flex;
@@ -261,115 +205,116 @@ main > * {
     text-align: center;
     width: 100%;
     max-width: 360px;
-    height: 48px;
-    font-family: var(--font-body);
-    font-weight: 600;
+    height: 44px;
+    padding: 0 20px;
+    font-family: var(--text-font);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
     text-decoration: none;
-    padding: 0 24px;
-    font-size: 14.5px;
-    border-radius: var(--radius-pill);
+    border-radius: var(--radius-xs);
     border: 1px solid transparent;
     cursor: pointer;
-    transition: var(--transition-tactile);
     outline: none;
     user-select: none;
     position: relative;
-    overflow: hidden;
-    letter-spacing: -0.01em;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        transform var(--dur-fast) var(--ease);
 }
 
 .button:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px rgba(255, 255, 255, 0.35);
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
 }
 
-/* Тактильный отклик нажатия (натуральная упругость) */
 .button:active {
-    transform: scale(0.98) !important;
-    transition: transform 0.08s ease-out;
+    transform: scale(0.98);
 }
 
-/* Primary CTA — Чистый белый (#FAFAFA) с черным текстом (#09090B) */
+/* Primary CTA — Pure White Chamfered Shard */
 #auth-btn {
-    background: #fafafa;
-    color: #09090b;
+    background-color: var(--accent-solid);
+    color: var(--accent-ink);
+    border: none;
     font-weight: 600;
-    border: 1px solid #ffffff;
-    box-shadow: var(--shadow-btn-cta);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+}
+
+#auth-btn[style*="block"] {
+    display: inline-flex !important;
 }
 
 #auth-btn:hover {
-    background: #ffffff;
-    transform: translateY(-1.5px);
-    box-shadow: var(--shadow-btn-cta-hover);
+    background-color: var(--accent-hover);
 }
 
-/* Secondary CTA — Матовое стекло с тонким монохромным контуром */
+/* Secondary CTA — Matte Black Architectural Outline */
 #register-btn {
-    background: rgba(255, 255, 255, 0.03);
+    background-color: var(--bg-panel);
     color: var(--text-primary);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    border: var(--border-crisp);
+    box-shadow: var(--highlight-top);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
 
 #register-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.28);
-    transform: translateY(-1.5px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 255, 255, 0.04);
+    background-color: var(--bg-elevated);
+    border-color: var(--border-strong);
 }
 
-/* Кнопка подтверждения внутри модальных окон */
+/* Modal Submit */
 .button-form {
     width: 100%;
     max-width: 100%;
-    height: 48px;
+    height: 44px;
     margin-top: 24px;
-    font-size: 14.5px;
+    background-color: var(--accent-solid);
+    color: var(--accent-ink);
+    border: none;
     font-weight: 600;
-    background: #fafafa;
-    color: #09090b;
-    border: 1px solid #ffffff;
-    border-radius: var(--radius-pill);
-    box-shadow: var(--shadow-btn-cta);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
 }
 
 .button-form:hover {
-    background: #ffffff;
-    transform: translateY(-1.5px);
-    box-shadow: var(--shadow-btn-cta-hover);
+    background-color: var(--accent-hover);
 }
 
-/* Иконка закрытия и возврата */
+/* Back / Close Button */
 .close {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px;
-    min-height: 36px;
-    border-radius: var(--radius-pill);
-    background: rgba(255, 255, 255, 0.03) !important;
-    color: var(--text-secondary);
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    font-weight: 500;
-    font-size: 14px;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px;
+    min-height: 32px;
     padding: 0 !important;
-    transition: var(--transition-tactile);
+    border-radius: var(--radius-xs);
+    background-color: var(--bg-elevated) !important;
+    color: var(--text-secondary);
+    border: var(--border-hairline) !important;
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        transform var(--dur-fast) var(--ease);
 }
 
 .close:hover {
-    background: rgba(255, 255, 255, 0.09) !important;
-    color: var(--text-primary);
-    border-color: rgba(255, 255, 255, 0.22) !important;
-    transform: scale(1.04);
+    background-color: var(--bg-hover) !important;
+    color: var(--accent-hover);
+    border-color: var(--border-crisp) !important;
 }
 
-/* Поля ввода и контейнеры форм */
+/* Form Fields */
 .inputs {
     display: flex;
     flex-direction: column;
@@ -385,58 +330,74 @@ main > * {
 }
 
 label {
-    font-size: 12.5px;
-    font-family: var(--font-body);
+    font-family: var(--text-font);
+    font-size: 13px;
     font-weight: 500;
     color: var(--text-secondary);
-    margin-bottom: 7px;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
+    margin-bottom: 8px;
 }
 
 input {
     width: 100%;
-    height: 46px;
-    color: var(--text-primary);
-    font-family: var(--font-body);
-    font-size: var(--fs-input);
-    background-color: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius-md);
-    padding: 0 16px;
+    height: 44px;
+    padding: 0 12px;
     margin: 0;
+    background-color: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--text-font);
+    font-size: 14px;
+    font-weight: 400;
+    border: var(--border-crisp);
+    border-radius: var(--radius-xs);
     outline: none;
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: var(--transition-tactile);
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
 }
 
 input:hover {
-    border-color: var(--input-border-hover);
-    background-color: rgba(22, 22, 28, 0.95);
+    background-color: var(--bg-deep);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+input[style*="black"] {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+input[style*="red"] {
+    border-color: var(--accent-hover) !important;
+    background-color: var(--bg-elevated);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
 }
 
 input:focus {
-    background-color: var(--input-bg-focus);
-    border-color: var(--input-border-focus);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.4);
+    background-color: var(--bg-canvas);
+    border-color: var(--accent-hover) !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16) !important;
 }
 
 input::placeholder {
-    color: var(--text-dim);
+    color: var(--text-muted);
+    font-family: var(--text-font);
+    font-size: 13px;
 }
 
 .error {
-    color: var(--error-color);
-    font-family: var(--font-body);
-    font-weight: 500;
+    color: var(--accent-hover);
+    background-color: var(--bg-elevated);
+    border: var(--border-strong);
+    border-radius: var(--radius-xs);
+    padding: 8px 12px;
+    font-family: var(--text-font);
     font-size: 12px;
-    margin-top: 6px;
+    font-weight: 500;
+    margin-top: 8px;
     margin-bottom: 0;
-    letter-spacing: -0.01em;
 }
 
 /* ==========================================================================
-   START-PAGE: ПРИВЕТСТВЕННЫЙ ЭКРАН
+   START PAGE (.start-page) — PURE BLACK JETBRAINS AIR ARCHITECTURE + DOG MARK
    ========================================================================== */
 .start-page {
     position: relative;
@@ -445,119 +406,193 @@ input::placeholder {
     justify-content: center;
     width: 100%;
     height: 100%;
+    background-color: var(--bg-void);
+    overflow: hidden;
+}
+
+/* Левый матовый чёрный архитектурный слой с диагонально-ступенчатым срезом */
+.start-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(155deg, #101010 0%, #080808 58%, #000000 100%);
+    clip-path: polygon(
+        0 0,
+        55% 0,
+        49% 32%,
+        51% 46%,
+        42% 100%,
+        0 100%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Тонкая белая архитектурная линия стыка граней JetBrains Air */
+.start-page::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.12) 48%,
+        rgba(255, 255, 255, 0.04) 100%);
+    clip-path: polygon(
+        54.9% 0,
+        55.05% 0,
+        49.05% 32%,
+        51.05% 46%,
+        42.05% 100%,
+        41.9% 100%,
+        50.9% 46%,
+        48.9% 32%
+    );
+    pointer-events: none;
+    z-index: 0;
 }
 
 .slider.container {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-around;
+    justify-content: space-between;
     width: 90%;
     max-width: 1120px;
     gap: 72px;
     margin: auto;
-    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: fadeReveal var(--dur-enter) var(--ease) forwards;
 }
 
-/* Карточка маскота — матовый обсидиан с тонкой геометрической гравировкой */
+/* Вторичные чёрные геометрические слои (осколки) за подиумом собаки */
+.start-page > .slider.container:not(.absolut)::before {
+    content: '';
+    position: absolute;
+    left: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(46%, 476px);
+    height: 492px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(16, 16, 16, 0.55);
+    clip-path: polygon(
+        0 38px,
+        38px 0,
+        100% 0,
+        100% calc(100% - 42px),
+        calc(100% - 42px) 100%,
+        0 100%
+    );
+    box-shadow: var(--shadow-shard);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.start-page > .slider.container:not(.absolut)::after {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: calc(50% + 14px);
+    transform: translateY(-50%);
+    width: min(46%, 466px);
+    height: 468px;
+    border-right: 1px solid rgba(255, 255, 255, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Подиум (.gradient-image) — скошенная чёрная архитектурная пластина */
 .gradient-image {
-    width: 45%;
-    max-width: 450px;
-    height: 450px;
+    width: 46%;
+    max-width: 470px;
+    height: 470px;
     position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-xl);
-    background: linear-gradient(150deg, #131317 0%, #0c0c0f 100%);
-    border: var(--border-subtle);
-    box-shadow:
-        var(--shadow-card),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 2px;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.1) 44%,
+        rgba(255, 255, 255, 0.28) 100%);
+    clip-path: polygon(
+        0 28px,
+        28px 0,
+        calc(100% - 56px) 0,
+        100% 56px,
+        100% calc(100% - 28px),
+        calc(100% - 28px) 100%,
+        44px 100%,
+        0 calc(100% - 44px)
+    );
     overflow: hidden;
-    transition: var(--transition-tactile);
+    transition: transform 220ms var(--ease);
 }
 
 .gradient-image:hover {
-    border-color: rgba(255, 255, 255, 0.16);
-    box-shadow:
-        0 24px 60px -10px rgba(0, 0, 0, 0.8),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transform: translateY(-2px);
 }
 
-/* Декоративная тонкая сетка */
+/* Чёткий белый маркер-риска в верхнем срезе пластины */
 .gradient-image::before {
     content: '';
     position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 32px 32px;
-    border-radius: inherit;
+    top: 12px;
+    left: 36px;
+    width: 44px;
+    height: 2px;
+    background-color: var(--accent-hover);
+    opacity: 0.78;
+    z-index: 2;
     pointer-events: none;
 }
 
-/* Мягкий монохромный студийный блик */
-.gradient-image::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: conic-gradient(
-        from 180deg at 50% 50%,
-        transparent 0deg,
-        rgba(255, 255, 255, 0.025) 60deg,
-        transparent 120deg,
-        rgba(255, 255, 255, 0.015) 240deg,
-        transparent 360deg
-    );
-    animation: rotateStudioHalo 24s linear infinite;
-    pointer-events: none;
-}
-
-@keyframes rotateStudioHalo {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-}
-
+/* Стандартная белая собака (super_logo.png) на глубоком чёрном матовом поле */
 .slider-image {
-    width: 70%;
-    height: 70%;
+    width: 100%;
+    height: 100%;
+    background-color: #070707;
     background-image: url('../image/super_logo.png');
     background-repeat: no-repeat;
-    background-size: contain;
+    background-size: 82%;
     background-position: center;
-    filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.75));
-    transition: var(--transition-tactile);
+    clip-path: polygon(
+        0 27px,
+        27px 0,
+        calc(100% - 55px) 0,
+        100% 55px,
+        100% calc(100% - 27px),
+        calc(100% - 27px) 100%,
+        43px 100%,
+        0 calc(100% - 43px)
+    );
     position: relative;
     z-index: 1;
 }
 
-.gradient-image:hover .slider-image {
-    transform: scale(1.04);
-}
-
 .slider-content {
-    width: 45%;
-    max-width: 400px;
+    width: 46%;
+    max-width: 420px;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    position: relative;
+    z-index: 1;
 }
 
 .slider-content .title:not(.super-title) {
-    font-size: 16px;
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 400;
     color: var(--text-secondary);
-    font-family: var(--font-body);
-    font-weight: 500;
-    margin-bottom: 22px;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
+    margin-bottom: 16px;
 }
 
-/* Разделитель с линией */
 .slise {
     display: flex;
     align-items: center;
@@ -565,20 +600,21 @@ input::placeholder {
     width: 100%;
     max-width: 360px;
     margin: 12px 0;
-    position: relative;
 }
 
 .slise .title {
-    font-size: 13px;
-    font-family: var(--font-body);
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
     font-weight: 400;
     color: var(--text-muted);
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     width: 100%;
     justify-content: center;
+    letter-spacing: 0;
 }
 
 .slise .title::before,
@@ -586,7 +622,7 @@ input::placeholder {
     content: '';
     flex: 1;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    background: rgba(255, 255, 255, 0.12);
 }
 
 .slise p {
@@ -595,14 +631,12 @@ input::placeholder {
 }
 
 /* ==========================================================================
-   МОДАЛЬНЫЕ ОКНА: МАТОВЫЙ ОБСИДИАН С ГЛУБОКИМ БЛЮРОМ
+   MODALS (#register, #autorisi)
    ========================================================================== */
 .filter {
-    background: var(--glass-bg);
-    backdrop-filter: blur(24px) saturate(1.1);
-    -webkit-backdrop-filter: blur(24px) saturate(1.1);
-    border: var(--border-subtle);
-    border-radius: var(--radius-xl);
+    background: var(--bg-panel);
+    border: var(--border-crisp);
+    border-radius: var(--radius-xs);
     box-shadow: var(--shadow-modal);
 }
 
@@ -626,31 +660,29 @@ input::placeholder {
     gap: 0 !important;
     margin: 0 !important;
 
-    padding: 24px 32px 32px !important;
+    padding: 24px 28px 28px !important;
     overflow-y: auto;
-    background: rgba(16, 16, 20, 0.94) !important;
-    backdrop-filter: blur(28px) saturate(1.2);
-    -webkit-backdrop-filter: blur(28px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: var(--radius-xl) !important;
+    background-color: #0B0B0B !important;
+    background-image: linear-gradient(90deg, #FFFFFF 0%, rgba(255, 255, 255, 0.25) 100%) !important;
+    background-size: 100% 2px !important;
+    background-repeat: no-repeat !important;
+    background-position: top center !important;
+    border: var(--border-crisp) !important;
+    border-radius: var(--radius-xs) !important;
     box-shadow:
-        0 0 0 100vmax rgba(0, 0, 0, 0.65),
-        0 32px 70px -15px rgba(0, 0, 0, 0.85),
-        0 0 0 1px rgba(255, 255, 255, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
-    animation: modalAppear 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        0 0 0 100vmax rgba(0, 0, 0, 0.86),
+        var(--shadow-modal) !important;
+    animation: modalReveal 200ms var(--ease) forwards;
 }
 
-@keyframes modalAppear {
+@keyframes modalReveal {
     0% {
         opacity: 0;
-        transform: translate(-50%, -46%) scale(0.94);
-        filter: blur(6px);
+        transform: translate(-50%, -48%) scale(0.98);
     }
     100% {
         opacity: 1;
         transform: translate(-50%, -50%) scale(1);
-        filter: blur(0);
     }
 }
 
@@ -659,7 +691,7 @@ input::placeholder {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    height: 38px;
+    height: 32px;
     margin-bottom: 16px;
 }
 
@@ -668,27 +700,24 @@ input::placeholder {
 }
 
 #toPass {
-    margin-top: 10px;
+    margin-top: 8px;
     display: inline-block;
     color: var(--text-secondary);
 }
 
 #toPass:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
 }
 
-/* ==========================================================================
-   АНИМАЦИИ ПЕРЕХОДОВ
-   ========================================================================== */
-@keyframes slideUp {
-    0% { transform: translateY(20px); opacity: 0; filter: blur(4px); }
-    100% { transform: translateY(0); opacity: 1; filter: blur(0); }
+@keyframes fadeReveal {
+    0% { transform: translateY(8px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
 }
 
 .anim {
-    animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: fadeReveal var(--dur-enter) var(--ease) forwards;
     opacity: 1;
-    transition: opacity 0.3s ease;
+    transition: opacity 200ms var(--ease);
 }
 
 .anim.fade-out, .container.fade-out {
@@ -696,7 +725,7 @@ input::placeholder {
 }
 
 /* ==========================================================================
-   ИНТЕРФЕЙС МЕССЕНДЖЕРА (.CHAT-PAGE)
+   CHAT WORKSPACE (.chat-page) — 24% / 76% PURE BLACK MONOCHROME
    ========================================================================== */
 .chat-page {
     display: none;
@@ -706,44 +735,71 @@ input::placeholder {
     margin: 0;
     overflow: hidden;
     position: relative;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-void);
 }
 
-/* Левый сайдбар диалогов — чистый глубокий обсидиан */
+/* Left Sidebar (24%, min 280px) */
 .chats-panel {
+    position: absolute;
     left: 0;
     top: 0;
-    position: absolute;
     display: flex;
     flex-direction: column;
     align-self: start;
-    width: 24%;
+    width: max(24%, 280px);
     min-width: 280px;
-    background: #0d0d10;
-    padding: 12px 10px;
     height: 100%;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 0 12px 12px 12px;
+    background-color: var(--bg-deep);
+    border-right: var(--border-hairline);
     overflow-y: auto;
+    overflow-x: hidden;
     z-index: 4;
 }
 
-/* Правая панель переписки со студийным светом */
+/* Sidebar Header */
+.chats-panel > .chat-panel-element.center:first-child {
+    height: 64px;
+    min-height: 64px;
+    flex-shrink: 0;
+    width: 100%;
+    margin: 0 0 8px 0;
+    padding: 0 8px;
+    justify-content: flex-start;
+    border-radius: 0;
+    border: none;
+    border-bottom: var(--border-hairline);
+    background: var(--bg-deep);
+    cursor: default;
+}
+
+.chats-panel > .chat-panel-element.center:first-child:hover {
+    background: var(--bg-deep);
+    border-color: transparent;
+    border-bottom: var(--border-hairline);
+}
+
+.chats-panel > .chat-panel-element.center:first-child .title {
+    margin: 0;
+    font-family: var(--display-font);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--accent-hover);
+}
+
+/* Right Workspace (76%) */
 #chat-panel,
 .right-panel:not(.absolut-messages) {
-    width: 76%;
+    width: calc(100% - max(24%, 280px));
+    margin-left: max(24%, 280px);
     display: flex;
     flex-direction: column;
     align-self: center;
-    margin-left: 24%;
-    filter: blur(10px);
     height: 100%;
-    background-color: var(--bg-canvas);
-    background-image:
-        radial-gradient(ellipse 700px 350px at 50% 0%, rgba(255, 255, 255, 0.02) 0%, transparent 70%),
-        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-    background-size: auto, 36px 36px, 36px 36px;
+    filter: blur(8px);
     position: relative;
+    background-color: var(--bg-void);
 }
 
 #chat-panel[style*="block"],
@@ -753,11 +809,11 @@ input::placeholder {
     display: flex !important;
 }
 
-/* Заглушка «Выберите чат» — монохромная карточка по центру */
+/* Empty State (#start-panel) */
 .absolut-messages:not(#user-settings-panel) {
     position: absolute;
     top: 50% !important;
-    left: calc(24% + (100% - 24%) / 2) !important;
+    left: calc(max(24%, 280px) + (100% - max(24%, 280px)) / 2) !important;
     transform: translate(-50%, -50%) !important;
 
     width: min(90%, 420px) !important;
@@ -773,12 +829,12 @@ input::placeholder {
     text-align: center;
 
     background: transparent !important;
-    color: var(--text-primary);
-    filter: blur(0) !important;
+    filter: none !important;
     z-index: 5;
 }
 
 .absolut-messages:not(#user-settings-panel) div {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -786,77 +842,90 @@ input::placeholder {
     text-align: center;
     width: 100%;
     gap: 16px;
-    padding: 36px 32px;
-    background: rgba(17, 17, 21, 0.85);
-    backdrop-filter: blur(20px) saturate(1.1);
-    -webkit-backdrop-filter: blur(20px) saturate(1.1);
-    border: var(--border-subtle);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-card);
+    padding: 32px 28px;
+    background: var(--bg-panel);
+    border: var(--border-crisp);
+    clip-path: polygon(
+        0 16px,
+        16px 0,
+        calc(100% - 20px) 0,
+        100% 20px,
+        100% calc(100% - 16px),
+        calc(100% - 16px) 100%,
+        20px 100%,
+        0 calc(100% - 20px)
+    );
+    box-shadow: var(--shadow-modal);
 }
 
 .absolut-messages:not(#user-settings-panel) div img {
-    width: 52px;
-    height: 52px;
-    opacity: 0.85;
-    margin-bottom: 4px;
-    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+    width: 48px;
+    height: 48px;
+    opacity: 0.92;
 }
 
 .absolut-messages:not(#user-settings-panel) div h2.title {
-    font-size: 15px;
-    line-height: 1.55;
+    font-family: var(--title-font);
+    font-size: 16px;
     font-weight: 500;
-    font-family: var(--font-body);
-    color: var(--text-secondary);
+    line-height: 1.45;
+    letter-spacing: 0;
+    color: var(--text-primary);
     margin: 0;
 }
 
-/* Элементы списка чатов в сайдбаре */
+/* Chat List Items */
 .chat-panel-element {
+    position: relative;
     display: flex;
+    flex-shrink: 0;
     align-self: center;
     justify-content: flex-start;
-    height: 60px;
-    width: 100%;
-    background-color: transparent;
     align-items: center;
+    width: 100%;
+    height: 48px;
+    min-height: 48px;
     gap: 12px;
     padding: 8px 12px;
-    border: 1px solid transparent;
-    cursor: pointer;
-    border-radius: var(--radius-md);
     margin: 2px 0;
-    transition: var(--transition-tactile);
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
 }
 
 .chat-panel-element:hover,
 .chat-panel-hover:hover {
-    background-color: var(--bg-surface-hover);
-    border-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--bg-elevated);
+    border-color: var(--border-subtle);
 }
 
-/* Выбранный активный чат — тактильная плашка с белой засечкой */
+/* Active Chat / Selected Contact */
 .active-chat,
 .active-user {
-    background: rgba(255, 255, 255, 0.07) !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
-    box-shadow: inset 3px 0 0 #fafafa;
+    background-color: var(--bg-active) !important;
+    border: var(--border-strong) !important;
+    box-shadow: var(--highlight-top);
 }
 
 .active-chat .text,
 .active-user .text {
-    color: #ffffff !important;
+    color: var(--accent-hover) !important;
     font-weight: 500;
 }
 
 .user-img {
-    width: 42px !important;
-    height: 42px !important;
-    border-radius: var(--radius-pill);
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: var(--radius-xs);
     object-fit: cover;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: var(--border-hairline);
+    background-color: #FFFFFF;
 }
 
 .center {
@@ -865,117 +934,154 @@ input::placeholder {
     cursor: default;
 }
 
-/* Кнопка «Новый чат +» */
+/* New Chat Button */
 #new-chat-btn {
     margin-top: auto;
-    height: 46px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-md);
-    transition: var(--transition-tactile);
+    height: 40px;
+    min-height: 40px;
+    background-color: var(--bg-elevated);
+    border: var(--border-crisp);
+    border-radius: var(--radius-xs);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+    box-shadow: var(--highlight-top);
+    cursor: pointer;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        transform var(--dur-fast) var(--ease);
 }
 
 #new-chat-btn .text {
-    color: var(--text-primary);
+    font-family: var(--mono-font);
+    font-size: 12.5px;
     font-weight: 500;
-    font-size: 13.5px;
+    color: var(--text-primary);
 }
 
 #new-chat-btn:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    background-color: var(--bg-hover);
+    border-color: var(--border-strong);
 }
 
-/* Панель поиска контактов */
+#new-chat-btn:active {
+    transform: scale(0.98);
+}
+
+/* New Chat Overlay Panel */
 .chats-panel-overlay {
     position: absolute;
     left: 0;
     top: 0;
-    width: 24%;
+    width: max(24%, 280px);
     min-width: 280px;
     height: 100%;
-    background-color: #0d0d10;
+    padding: 12px;
+    background-color: var(--bg-deep);
+    border-right: var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
     z-index: 10;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+#user-not-found {
+    display: none;
+}
+
+.chats-panel-overlay .chat-panel-element:not(.contacts-title):not(.btn-back) {
+    height: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: var(--border-subtle);
+}
+
+.chats-panel-overlay .chat-panel-element:not(.contacts-title):not(.btn-back) .text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-primary);
+}
+
+.chats-panel-overlay .chat-panel-element:not(.contacts-title):not(.btn-back) .text:empty::after {
+    content: 'Без имени';
+    color: var(--text-muted);
+    font-size: 13px;
 }
 
 .search-chat-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 8px 0 12px 0;
     width: 100%;
+    margin: 4px 0 12px 0;
     gap: 8px;
 }
 
 .btn-back {
-    height: 36px;
-    width: 36px;
+    width: 32px;
+    height: 32px;
     margin: 0;
-    justify-content: center;
     padding: 0;
-    border-radius: var(--radius-pill);
+    justify-content: center;
+    border-radius: var(--radius-xs);
 }
 
-/* Поле поиска в сайдбаре */
 .input-search {
-    width: 82%;
+    width: calc(100% - 40px);
+    height: 36px;
     margin: 0;
-    height: 38px;
-    background-color: var(--input-bg);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: var(--radius-pill);
-    padding: 0 16px;
-    font-size: 13.5px;
-    backdrop-filter: blur(8px);
-    transition: var(--transition-tactile);
-}
-
-.input-search:focus {
-    background-color: var(--input-bg-focus);
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.06);
+    padding: 0 12px;
+    font-size: 13px;
+    background-color: var(--bg-void);
+    border: var(--border-crisp);
+    border-radius: var(--radius-xs);
 }
 
 .contacts-title {
     cursor: default;
-    justify-content: space-around;
+    justify-content: flex-start;
     height: auto;
+    min-height: auto;
+    padding: 8px 4px;
+}
+
+.contacts-title:hover {
+    background: transparent;
+    border-color: transparent;
 }
 
 .contacts-title h2 {
-    font-size: 13.5px;
-    font-family: var(--font-body);
-    font-weight: 600;
+    font-family: var(--mono-font);
+    font-size: 12px;
+    font-weight: 400;
     color: var(--text-muted);
+    letter-spacing: 0;
     margin: 0;
-    letter-spacing: -0.01em;
 }
 
 .contacts-title img {
-    border-radius: var(--radius-pill);
     width: 48px !important;
     height: 48px !important;
+    border-radius: var(--radius-xs);
     object-fit: cover;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: var(--border-hairline);
 }
 
-/* Верхняя панель диалога (Header) — матовое стекло */
+/* Conversation Header */
 .chat-title-panel {
     align-self: start;
     display: flex;
     flex-wrap: wrap;
     width: 100%;
-    min-height: 60px;
+    height: 64px;
+    min-height: 64px;
     max-height: 200px;
-    padding: 6px 18px;
+    padding: 8px 20px;
     align-items: center;
     justify-content: flex-start;
-    background: rgba(13, 13, 16, 0.82);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background-color: var(--bg-deep);
+    border-bottom: var(--border-hairline);
     z-index: 2;
 }
 
@@ -984,24 +1090,28 @@ input::placeholder {
     align-items: center;
     justify-content: flex-start;
     gap: 12px;
-    margin: 0;
     width: 100%;
-    height: 48px;
+    height: 44px;
+    margin: 0;
     padding: 0 8px;
-    border: none;
-    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    border-radius: var(--radius-xs);
     background: transparent !important;
+    cursor: pointer;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
 }
 
 #user-info:hover {
-    background-color: var(--bg-surface-hover) !important;
+    background-color: var(--bg-elevated) !important;
+    border-color: var(--border-hairline);
 }
 
 #user-info * {
     padding-right: 0;
 }
 
-/* Имя и статус собеседника */
 #name {
     display: flex;
     flex-direction: column;
@@ -1012,39 +1122,32 @@ input::placeholder {
     margin: 0;
     border: none;
     background: transparent !important;
-    color: var(--text-primary);
-    font-family: var(--font-body);
+    color: var(--accent-hover);
+    font-family: var(--title-font);
     font-size: 15px;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-}
-
-#name::after {
-    content: '● online · encrypted';
-    font-size: 11px;
-    font-weight: 400;
-    color: var(--text-muted);
-    font-family: var(--font-mono);
-    margin-top: 3px;
-    letter-spacing: 0.02em;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0;
 }
 
 .chat-title-panel img {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-pill);
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-xs);
     object-fit: cover;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: var(--border-hairline);
+    background-color: #FFFFFF;
 }
 
-/* Контейнер переписки */
+/* ==========================================================================
+   MESSAGES — MONOCHROME MODULAR CARDS
+   ========================================================================== */
 .chats-list {
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: calc(100% - 60px);
+    height: calc(100% - 64px);
     flex-grow: 1;
     overflow: hidden;
 }
@@ -1052,23 +1155,28 @@ input::placeholder {
 .messages {
     display: flex;
     flex-direction: column;
-    width: 92%;
-    max-width: 860px;
-    align-self: center;
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
     height: 90%;
     max-height: 90%;
     flex-grow: 1;
     overflow-y: auto;
-    gap: 6px;
-    padding: 20px 12px;
+    gap: 4px;
+    padding: 24px max(24px, calc((100% - 840px) / 2));
 }
 
 .message {
     display: flex;
     align-items: flex-end;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     min-height: auto;
+}
+
+.message.left + .message.right,
+.message.right + .message.left {
+    margin-top: 12px;
 }
 
 .left {
@@ -1079,93 +1187,84 @@ input::placeholder {
     justify-content: flex-end;
 }
 
-/* Аватарка в переписке */
 .message-img {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-pill);
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-xs);
     align-self: flex-end;
     object-fit: cover;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: var(--border-hairline);
+    background-color: #FFFFFF;
 }
 
-/* Группировка сообщений */
+/* Group consecutive messages without shifting text */
 .message.left:has(+ .message.left) .message-img,
 .message.right:has(+ .message.right) .message-img {
     visibility: hidden;
 }
 
-/* Входящий баббл — глубокий угольный с легким бордюром */
+/* Incoming Message */
 .message-content {
+    position: relative;
     display: flex;
     flex-direction: column;
-    background: var(--bubble-in-bg);
-    border: var(--bubble-in-border);
-    border-radius: 16px 16px 16px 4px;
-    padding: 10px 14px 8px 14px;
-    max-width: 65%;
+    min-width: 88px;
+    max-width: 64%;
+    padding: 12px 16px;
+    background-color: var(--bg-panel);
+    border: var(--border-hairline);
+    border-radius: var(--radius-sm);
     word-break: break-word;
-    box-shadow: var(--shadow-bubble);
 }
 
-.message.left + .message.left .message-content {
-    border-top-left-radius: 4px;
-}
-
-/* Исходящий баббл — фактурный темно-графитовый с серебристым кантом */
+/* Outgoing Message */
 .right .message-content {
-    background: var(--bubble-out-bg);
-    border: var(--bubble-out-border);
-    border-radius: 16px 16px 4px 16px;
-    box-shadow: var(--shadow-bubble), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-}
-
-.message.right + .message.right .message-content {
-    border-top-right-radius: 4px;
+    background-color: var(--bg-active);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: var(--highlight-top);
 }
 
 .message-content .text {
     width: 100%;
-    font-size: 14.5px;
+    font-family: var(--text-font);
+    font-size: 14px;
+    font-weight: 400;
     line-height: 1.5;
-    color: var(--bubble-in-text);
+    color: var(--text-primary);
 }
 
-.right .message-content .text {
-    color: var(--bubble-out-text);
-}
-
-/* Таймстемп в моноширинном формате */
+/* Timestamps */
 .time {
     display: flex;
     justify-content: flex-end;
-    font-size: 10.5px;
-    font-family: var(--font-mono);
+    font-family: var(--mono-font) !important;
     font-variant-numeric: tabular-nums;
-    color: var(--bubble-time-in);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted) !important;
     margin-top: 4px;
     line-height: 1;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
 }
 
 .right .message-content .time {
-    color: var(--bubble-time-out);
+    color: var(--text-secondary) !important;
 }
 
-/* Нижняя панель ввода сообщения */
+/* ==========================================================================
+   MESSAGE INPUT BAR
+   ========================================================================== */
 .message-input {
     display: flex;
     width: 100%;
-    height: 68px;
+    height: 64px;
     justify-content: center;
     align-items: center;
-    gap: 10px;
-    padding: 0 20px;
-    background: rgba(13, 13, 16, 0.82);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 8px;
+    padding: 0 24px;
+    background-color: var(--bg-deep);
+    border-top: var(--border-hairline);
 }
 
 .message-input button {
@@ -1174,72 +1273,78 @@ input::placeholder {
     padding: 0;
 }
 
-/* Капсула поля ввода сообщения */
 #send-message {
     flex-grow: 1;
-    max-width: 680px;
-    height: 44px;
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius-pill);
-    padding: 0 18px;
-    font-size: 14px;
-    background-color: var(--input-bg);
+    max-width: 720px;
+    height: 40px;
+    padding: 0 12px;
+    background-color: var(--bg-void);
     color: var(--text-primary);
-    font-family: var(--font-body);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    transition: var(--transition-tactile);
+    font-family: var(--text-font);
+    font-size: 14px;
+    border: var(--border-crisp);
+    border-radius: var(--radius-xs);
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
 }
 
 #send-message::placeholder {
-    color: var(--text-dim);
+    color: var(--text-muted);
+    font-family: var(--text-font);
+    font-size: 13px;
 }
 
 #send-message:focus {
-    background-color: var(--input-bg-focus);
-    border-color: rgba(255, 255, 255, 0.35);
-    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
+    background-color: var(--bg-canvas);
+    border-color: var(--accent-hover) !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16) !important;
 }
 
-/* Круглые иконки-кнопки */
 .input-type-button {
-    font-size: 16px;
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px;
-    min-height: 42px;
-    border-radius: var(--radius-pill);
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px;
+    min-height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border-radius: var(--radius-xs);
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 16px;
+    font-weight: 400;
     color: var(--text-secondary);
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    background: rgba(255, 255, 255, 0.03) !important;
-    transition: var(--transition-tactile);
+    background-color: var(--bg-elevated) !important;
+    border: var(--border-hairline) !important;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease),
+        color var(--dur-fast) var(--ease),
+        transform var(--dur-fast) var(--ease);
 }
 
 .input-type-button:hover {
-    color: var(--text-primary);
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: var(--accent-hover);
+    background-color: var(--bg-hover) !important;
+    border-color: var(--border-crisp) !important;
 }
 
-/* Кнопка отправки сообщения — тактильный белый круг */
 #send-button {
-    background: #fafafa !important;
-    color: #09090b !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 16px rgba(255, 255, 255, 0.12);
-    border: 1px solid #ffffff !important;
-    font-weight: 700;
+    background-color: var(--accent-solid) !important;
+    color: var(--accent-ink) !important;
+    border: none !important;
+    font-weight: 600;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
 }
 
 #send-button:hover {
-    transform: scale(1.05);
-    background: #ffffff !important;
-    box-shadow: 0 4px 18px rgba(255, 255, 255, 0.22);
+    background-color: var(--accent-hover) !important;
 }
 
-/* Правая панель настроек профиля */
+/* ==========================================================================
+   USER SETTINGS SIDEBAR (#user-settings-panel)
+   ========================================================================== */
 #user-settings-panel {
     position: absolute !important;
     top: 0 !important;
@@ -1252,15 +1357,16 @@ input::placeholder {
     flex-direction: column;
     justify-content: flex-start;
     margin: 0;
+    gap: 12px;
 
     width: clamp(300px, 26vw, 380px) !important;
     height: 100% !important;
     max-height: 100vh !important;
 
-    padding: 20px 24px;
-    border-left: 1px solid rgba(255, 255, 255, 0.06);
-    background: #0d0d10 !important;
-    box-shadow: -20px 0 50px rgba(0, 0, 0, 0.85);
+    padding: 16px 20px 24px;
+    background-color: var(--bg-deep) !important;
+    border-left: var(--border-hairline);
+    box-shadow: var(--shadow-modal);
     z-index: 20;
     overflow-y: auto;
     filter: none !important;
@@ -1272,15 +1378,98 @@ input::placeholder {
     display: flex !important;
 }
 
+#user-settings-panel .search-chat-header {
+    padding-bottom: 12px;
+    border-bottom: var(--border-hairline);
+    margin: 0 0 8px 0;
+}
+
+#user-settings-panel .search-chat-header .title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+#user-settings-panel .contacts-title {
+    justify-content: center;
+    padding: 4px 0;
+}
+
+#user-name {
+    font-family: var(--title-font);
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--accent-hover);
+}
+
+#user-status {
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
 .additional-info {
     display: flex;
     flex-direction: column;
     width: 100%;
-    border-radius: var(--radius-md);
-    background: #141418;
+    padding: 8px 16px;
+    gap: 0;
+    background-color: var(--bg-panel);
+    border: var(--border-hairline);
+    border-radius: var(--radius-xs);
+}
+
+.additional-info .chat-panel-element {
+    height: auto;
+    min-height: auto;
     padding: 12px;
-    gap: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin: 0;
+    justify-content: space-between;
+    border-radius: 0;
+    border: none;
+    border-bottom: var(--border-subtle);
+}
+
+.additional-info .chat-panel-element:last-child {
+    border-bottom: none;
+}
+
+.additional-info .text.medium {
+    font-family: var(--mono-font);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+.new-photo-overlay {
+    width: 100%;
+    margin-top: 4px;
+}
+
+#file-input {
+    height: auto;
+    padding: 12px;
+    font-family: var(--mono-font);
+    font-size: 12px;
+    background-color: var(--bg-void);
+    border: 1px dashed rgba(255, 255, 255, 0.24);
+    border-radius: var(--radius-xs);
+    color: var(--text-secondary);
+}
+
+#user-settings-panel textarea {
+    width: 100%;
+    min-height: 72px;
+    margin-top: 4px;
+    padding: 12px;
+    background-color: var(--bg-void);
+    border: var(--border-hairline);
+    border-radius: var(--radius-xs);
+    color: var(--text-secondary);
+    font-family: var(--mono-font);
+    font-size: 12px;
+    resize: none;
 }
 
 .no-padding {
@@ -1295,56 +1484,60 @@ input::placeholder {
 }
 
 /* ==========================================================================
-   ПОДВАЛ (Footer)
+   FOOTER
    ========================================================================== */
 footer {
     display: none;
     justify-content: center;
     align-items: center;
-    gap: 14px;
-    background-color: var(--bg-canvas);
-    font-size: var(--foter-font-size);
-    padding: 14px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    gap: 12px;
+    background-color: var(--bg-void);
+    font-size: 12px;
+    padding: 12px 0;
+    border-top: var(--border-hairline);
 }
 
 .link {
     color: var(--text-muted);
-    font-family: var(--font-body);
-    font-weight: 400;
+    font-family: var(--text-font);
     text-decoration: none;
-    transition: var(--transition-tactile);
+    transition: color var(--dur-fast) var(--ease);
 }
 
 .link:hover {
-    color: var(--text-primary);
+    color: var(--accent-hover);
     text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.4);
+    text-underline-offset: 4px;
 }
 
 /* ==========================================================================
-   АДАПТИВНОСТЬ & ОТЗЫВЧИВЫЙ ДИЗАЙН (@media)
+   RESPONSIVE (@media)
    ========================================================================== */
 @media (max-width: 1024px) {
     .slider.container {
         gap: 36px;
     }
+    .start-page > .slider.container:not(.absolut)::before,
+    .start-page > .slider.container:not(.absolut)::after {
+        height: 400px;
+    }
     .gradient-image {
         height: 380px;
     }
     .super-title {
-        font-size: 34px;
+        font-size: 36px;
     }
     .chats-panel, .chats-panel-overlay {
-        width: 30%;
+        width: max(30%, 260px);
+        min-width: 260px;
     }
     #chat-panel,
     .right-panel:not(.absolut-messages) {
-        width: 70%;
-        margin-left: 30%;
+        width: calc(100% - max(30%, 260px));
+        margin-left: max(30%, 260px);
     }
     .absolut-messages:not(#user-settings-panel) {
-        left: calc(30% + (100% - 30%) / 2) !important;
+        left: calc(max(30%, 260px) + (100% - max(30%, 260px)) / 2) !important;
     }
 }
 
@@ -1355,6 +1548,11 @@ footer {
         text-align: center;
         padding: 24px 16px;
         gap: 24px;
+    }
+
+    .start-page > .slider.container:not(.absolut)::before,
+    .start-page > .slider.container:not(.absolut)::after {
+        display: none;
     }
 
     .gradient-image {
@@ -1369,7 +1567,7 @@ footer {
     }
 
     .super-title {
-        font-size: 26px;
+        font-size: 30px;
         margin-bottom: 16px;
     }
 
@@ -1386,35 +1584,41 @@ footer {
     }
 
     .chats-panel, .chats-panel-overlay {
-        width: 36%;
+        width: max(36%, 130px);
         min-width: 130px;
-        padding: 8px 6px;
+        padding: 0 8px 8px 8px;
+    }
+
+    .chats-panel > .chat-panel-element.center:first-child {
+        margin: 0 0 8px 0;
+        width: 100%;
     }
 
     .chat-panel-element {
-        padding: 6px 8px;
+        padding: 8px;
         gap: 8px;
-        height: 52px;
+        height: 48px;
+        min-height: 48px;
     }
 
     .user-img {
-        width: 34px !important;
-        height: 34px !important;
+        width: 28px !important;
+        height: 28px !important;
     }
 
     #chat-panel,
     .right-panel:not(.absolut-messages) {
-        width: 64%;
-        margin-left: 36%;
+        width: calc(100% - max(36%, 130px));
+        margin-left: max(36%, 130px);
     }
 
     .chat-title-panel {
-        padding: 6px 12px;
+        padding: 8px 12px;
     }
 
     .messages {
         width: 100%;
-        padding: 12px 6px;
+        padding: 12px;
     }
 
     .message-content {
@@ -1422,8 +1626,8 @@ footer {
     }
 
     .message-input {
-        padding: 0 10px;
-        gap: 6px;
+        padding: 0 12px;
+        gap: 8px;
     }
 
     #send-message {
@@ -1441,7 +1645,7 @@ footer {
     }
 
     .absolut-messages:not(#user-settings-panel) {
-        left: calc(36% + (100% - 36%) / 2) !important;
+        left: calc(max(36%, 130px) + (100% - max(36%, 130px)) / 2) !important;
         width: 90% !important;
     }
 
@@ -1452,14 +1656,18 @@ footer {
 
 @media (max-width: 480px) {
     .chats-panel, .chats-panel-overlay {
-        width: 32%;
+        width: max(32%, 96px);
         min-width: 96px;
-        padding: 6px 4px;
+        padding: 0 4px 8px 4px;
+    }
+    .chats-panel > .chat-panel-element.center:first-child {
+        margin: 0 0 8px 0;
+        width: 100%;
     }
     #chat-panel,
     .right-panel:not(.absolut-messages) {
-        width: 68%;
-        margin-left: 32%;
+        width: calc(100% - max(32%, 96px));
+        margin-left: max(32%, 96px);
     }
     .chats-panel .text.medium {
         font-size: 12px;
@@ -1468,12 +1676,12 @@ footer {
         text-overflow: ellipsis;
     }
     .chat-panel-element {
-        padding: 4px 6px;
-        gap: 6px;
+        padding: 4px 8px;
+        gap: 8px;
     }
     .user-img {
-        width: 28px !important;
-        height: 28px !important;
+        width: 24px !important;
+        height: 24px !important;
     }
 }
 
@@ -1491,5 +1699,3 @@ footer {
         scroll-behavior: auto !important;
     }
 }
-
-
